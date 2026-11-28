@@ -2167,7 +2167,7 @@ export type PropertyRecordResponse = z.infer<typeof PropertyRecordResponseSchema
 // setell_flag_roof_score — roof score feedback (docs/ROOF-SCORE-FEEDBACK.md §2)
 // ---------------------------------------------------------------------------
 //
-// Mirrors src/services/roof-feedback/schema.ts RoofScoreFeedbackOperatorWireSchema:
+// Mirrors src/layers/asset-intelligence/services/roof-feedback/schema.ts RoofScoreFeedbackOperatorWireSchema:
 // the OPERATOR wire, so no `resolution` and no `exportedAt` (the founder's review
 // taxonomy and the export loop stay behind the admin door). `reviewNote` is the
 // NEEDS_INFO question back to the operator, null otherwise. Restated because the
