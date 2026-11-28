@@ -2,6 +2,10 @@
 
 All notable changes to `@setell/mcp`. Versions before 0.7.0 were internal milestones in the Setell monorepo — **0.7.0 is the first version published to npm.** PR numbers reference the (private) monorepo.
 
+## 0.13.0 — 2026-11-28
+
+- **`setell_get_health` and `setell://health` read every plan.** The connector is on every plan, so the backend reports the caller's effective plan, which can be `SOLO`; 0.12.0 rejected `SOLO` and failed the whole connection probe at startup. The health schema now accepts `FREE`, `SOLO`, `BUSINESS` and `PRO`, and any other plan string, so a plan the backend adds later no longer breaks an installed client.
+
 ## 0.12.0 — 2026-11-27
 
 - **`setell_draft_quote`** — start Setell's AI quote draft for a job that has no quote yet, forwarding to `POST /api/mcp/v1/jobs/{jobId}/draft` over the same draft service as the web and field apps. Optional `requestedItems` (at most 100; for example a draft from another tool) are a starting point that Setell prices from the operator's own data. Returns at once with an `aiJobId`; read the quote with `setell_get_quote`. A job that already has a quote returns `already_quoted`. Counts against the operator's monthly AI quote allowance. The remote MCP manifest carries the same tool.

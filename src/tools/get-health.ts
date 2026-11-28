@@ -6,8 +6,9 @@
  * agent can confirm the connection is healthy before invoking other tools.
  *
  * Per BET-3-SETELL-MCP-V0.md §2.1, this tool also serves as the cheapest
- * possible plan-gate probe — if the user is not on Pro, the 402 surfaces as
- * a clean text result with the upgrade URL.
+ * possible connection probe. The connector is on every plan (founder ruling
+ * 2026-11-28); if the backend still answers 402, it surfaces as a clean text
+ * result with the upgrade URL.
  */
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';

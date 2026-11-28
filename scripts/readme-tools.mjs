@@ -57,7 +57,7 @@ const resources =
   surface['resources/templates/list'].resourceTemplates.length;
 const prompts = surface['prompts/list'].prompts.length;
 
-const status = `> **Status:** version \`${pkg.version}\`, ${tools.length} tools (${readOnly.length} read-only), ${resources} resources and ${prompts} prompts. The agent channel needs the Pro plan (every trial is Pro). Two transports: the hosted remote connector (\`https://go.setell.ai/api/mcp\`) and local stdio (\`npx -y @setell/mcp\`). The counts and tables below are generated from the server itself at each release.`;
+const status = `> **Status:** version \`${pkg.version}\`, ${tools.length} tools (${readOnly.length} read-only), ${resources} resources and ${prompts} prompts. The agent channel works on every plan, including Free; plan limits apply. Two transports: the hosted remote connector (\`https://go.setell.ai/api/mcp\`) and local stdio (\`npx -y @setell/mcp\`). The counts and tables below are generated from the server itself at each release.`;
 
 const toolsSection = `Every tool declares \`readOnlyHint\`, \`destructiveHint\`, \`idempotentHint\` and \`openWorldHint\` per the MCP spec. ${tools.length} tools: ${readOnly.length} read-only and ${changing.length} that change something. ${destructive.length} are marked destructive: any tool that sends email, writes to QuickBooks or Xero, or records a customer or payment decision. The consequential tools also require \`confirmed: true\` (the calling agent's statement that the operator said yes), and the server enforces it. Sending a quote is two steps: \`setell_compose_quote\` returns a preview and a single-use confirmation token, and \`setell_send_quote\` uses it.
 

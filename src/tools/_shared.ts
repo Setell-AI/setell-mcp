@@ -22,11 +22,13 @@ export const HealthResponseSchema = z.object({
   /** Opaque to the caller — useful for confirming the right tenant connected. */
   userId: z.string(),
   /**
-   * Effective plan — what gates use today. A canceled Pro user has
-   * effectivePlan=FREE (canUseSetellMCP returns false in that case, so the
-   * route itself would 402; this field is included for completeness).
+   * Effective plan — the plan whose limits this connection's tool calls run
+   * under. The connector is on every plan, so any of the four can appear; a
+   * canceled Pro user reads FREE. Any other string parses too: a plan the
+   * backend adds later must not fail the whole connection probe (the published
+   * client failed it on SOLO).
    */
-  plan: z.enum(['FREE', 'BUSINESS', 'PRO']),
+  plan: z.union([z.enum(['FREE', 'SOLO', 'BUSINESS', 'PRO']), z.string().min(1).max(64)]),
   integrations: z.object({
     gmail: z.boolean(),
     quickbooks: z.boolean(),
@@ -1288,8 +1290,13 @@ export function errorResultFromApi(err: ApiError, toolName: string): CallToolRes
           : `${err.message} Upgrade at ${UPGRADE_URL}.`;
         break;
       }
-      const target = err.upgradeTo ?? 'PRO';
-      userText = `${toolName} requires the Setell ${target} plan. Upgrade at ${UPGRADE_URL}.`;
+      // No backend text: name a tier only when the backend sent one. The
+      // connector itself is on every plan (founder ruling 2026-11-28), so a
+      // bare 402 is a plan limit or a gated feature, not "you need Pro".
+      userText =
+        err.upgradeTo !== undefined
+          ? `${toolName} requires the Setell ${err.upgradeTo} plan. Upgrade at ${UPGRADE_URL}.`
+          : `Setell rejected ${toolName} for this account's plan (HTTP 402): ${err.message.replace(/\.$/, '')}. Upgrade at ${UPGRADE_URL} to raise the limit.`;
       break;
     }
     case 'unauthorized':

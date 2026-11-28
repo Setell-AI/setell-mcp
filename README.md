@@ -5,12 +5,12 @@ Drive your Setell quote-to-cash workflow from any MCP-aware agent — Claude Cod
 [Setell](https://go.setell.ai) is a vertical agent for small-business quote-to-cash (machine shops, contractors, HVAC, service businesses). It ingests inbound email, drafts AI quotes, applies structured revisions, sends invoices, and syncs to QuickBooks. Setell exposes the same agent across three peer surfaces: a web app, the Gmail inbox, and any MCP-aware agent. `@setell/mcp` is the third surface — it lets you ask "what's stale?", "show me the Cooper job", or "draft a follow-up" from whatever agent you live in, without leaving it. Built for operators who run their business from Claude Code, and for bookkeepers and fractional CFOs who drive Setell on behalf of an operator.
 
 <!-- generated:status:start -->
-> **Status:** version `0.12.0`, 75 tools (35 read-only), 6 resources and 8 prompts. The agent channel needs the Pro plan (every trial is Pro). Two transports: the hosted remote connector (`https://go.setell.ai/api/mcp`) and local stdio (`npx -y @setell/mcp`). The counts and tables below are generated from the server itself at each release.
+> **Status:** version `0.13.0`, 75 tools (35 read-only), 6 resources and 8 prompts. The agent channel works on every plan, including Free; plan limits apply. Two transports: the hosted remote connector (`https://go.setell.ai/api/mcp`) and local stdio (`npx -y @setell/mcp`). The counts and tables below are generated from the server itself at each release.
 <!-- generated:status:end -->
 
 ## Requires
 
-- A [Setell account](https://go.setell.ai). The Free tier covers read-only exploration; the **Pro** tier is required to use the agent channel end-to-end (the boot health probe fails closed with an upgrade link if your plan doesn't qualify).
+- A [Setell account](https://go.setell.ai) on any plan, including Free. Plan limits apply (for example the monthly AI quote cap on Free), and Pro-only features such as custom PDF templates stay Pro-only.
 - Node.js 18 or newer.
 - An MCP-aware client. Tested with Claude Code, Claude desktop, and the Claude.ai Custom Connector flow.
 
@@ -238,7 +238,7 @@ Once installed and running, ask your agent any of:
 
 **"Setell could not authenticate the API key."** — The key is revoked, malformed, or belongs to a different environment. Mint a fresh one at [go.setell.ai/settings](https://go.setell.ai/settings).
 
-**"Setell-MCP requires the Pro plan."** — Upgrade at [go.setell.ai/settings/billing](https://go.setell.ai/settings/billing).
+**A tool call returns a plan-limit error (HTTP 402).** — The account has reached a plan limit, such as the monthly AI quote cap on Free, or the tool needs a feature above the current plan. Upgrade at [go.setell.ai/settings/billing](https://go.setell.ai/settings/billing) to raise it.
 
 **Tools list is empty.** — The boot health probe failed before tools registered. Check your MCP client's server-status panel for the stderr message; the server logs every fatal error there.
 
