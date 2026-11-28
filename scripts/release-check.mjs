@@ -13,7 +13,8 @@
 //
 // 1. README.md matches the built server (scripts/readme-tools.mjs --check).
 // 2. server.json and its npm package entry carry package.json's version, and
-//    CHANGELOG.md has a "## <version>" heading for it.
+//    CHANGELOG.md has a "## <version>" heading for it. package.json's
+//    repository.url matches server.json's exactly (npm provenance needs it).
 // 3. A change to what the server serves (tools, resources, prompts, including
 //    descriptions and schemas) needs a new version. When package.json's version
 //    equals npm's latest, the built surface must equal the published one.
@@ -55,6 +56,15 @@ if (srcVersion !== v)
   errors.push(`src/version.ts PACKAGE_VERSION is ${srcVersion}, package.json is ${v}.`);
 if (server.name !== pkg.mcpName)
   errors.push(`server.json name ${server.name} must equal package.json mcpName ${pkg.mcpName}.`);
+// npm's provenance check compares package.json repository.url with the repo
+// that built the package, case included. 0.12.0's first publish failed with
+// E422 because package.json said setell-ai and the repo is Setell-AI.
+const repoUrl = (pkg.repository?.url ?? '').replace(/^git\+/, '').replace(/\.git$/, '');
+if (repoUrl !== server.repository?.url)
+  errors.push(
+    `package.json repository.url (${pkg.repository?.url}) must be server.json repository.url ` +
+      `(${server.repository?.url}) exactly, case included, or npm rejects the provenance.`,
+  );
 const escaped = v.replace(/\./g, '\\.');
 if (!new RegExp(`^## ${escaped}(\\s|$)`, 'm').test(read('CHANGELOG.md'))) {
   errors.push(`CHANGELOG.md has no "## ${v}" heading. Name the release you are shipping.`);

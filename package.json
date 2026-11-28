@@ -9,10 +9,10 @@
   "homepage": "https://setell.ai/setell-mcp",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/setell-ai/setell-mcp.git"
+    "url": "git+https://github.com/Setell-AI/setell-mcp.git"
   },
   "bugs": {
-    "url": "https://github.com/setell-ai/setell-mcp/issues"
+    "url": "https://github.com/Setell-AI/setell-mcp/issues"
   },
   "keywords": [
     "mcp",
