@@ -47,6 +47,7 @@ export function registerGetJobMarginTool(server: McpServer, ctx: ToolRegistratio
         title: 'Setell realized job margin',
         readOnlyHint: true,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
       inputSchema: InputShape,

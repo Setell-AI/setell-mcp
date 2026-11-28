@@ -2,14 +2,17 @@
  * setell_get_autonomy — list the caller's per-action-class autonomy modes.
  *
  * Reflects whatever the operator currently has configured in
- * `UserAutonomyPolicy` (PR #219 commit 1). Currently only `send_quote`
- * ships as a configurable action class; future additions appear
- * automatically once they're listed in AUTONOMY_ACTION_CLASSES on the
- * backend.
+ * `UserAutonomyPolicy`. The backend lists send_quote, send_follow_up,
+ * xero_write_approved and send_mail; a class added later passes through
+ * (the listed actionClass is a string, not an enum), so a new class never
+ * breaks this tool.
  *
- * Returns `canConfigure: false` for free-tier users — they can read their
- * own modes (always WATCH absent a row), but setell_set_autonomy with a
- * non-WATCH mode will 402.
+ * `canConfigure` reports the TRUST gate only (`canUseTrustMode` on the
+ * backend — any paid plan, Solo and up). It is false for free-tier users:
+ * they can read their own modes (always WATCH absent a row), but
+ * setell_set_autonomy with TRUST or AUTO will 402. AUTO sits one rung
+ * higher (`canUseAutoMode` — Business or Pro), so `canConfigure: true`
+ * does NOT imply AUTO is available.
  *
  * Read-only. Maps to GET /api/mcp/v1/autonomy.
  */
@@ -26,17 +29,18 @@ export function registerGetAutonomyTool(server: McpServer, ctx: ToolRegistration
       title: 'Setell autonomy modes',
       description:
         "Show the operator's per-action-class autonomy modes. " +
-        'For each action class (currently: send_quote), returns the mode: ' +
-        'WATCH (Boxx pauses on WARN+FLAG pricing verdicts), TRUST ' +
+        'For each action class (send_quote, send_follow_up, xero_write_approved, and send_mail for sending previewed mail campaigns), returns the mode: ' +
+        'WATCH (Setell pauses on WARN+FLAG pricing verdicts), TRUST ' +
         '(auto-proceed on WARN with a surfaced note, ask on FLAG), or AUTO ' +
         '(auto-proceed on WARN silently, ask on FLAG). FLAG always asks ' +
         'regardless of mode — load-bearing safety floor. Also returns ' +
-        '`canConfigure` indicating whether the operator is on a paid plan ' +
-        '(non-WATCH modes are Business+/Pro). Read-only.',
+        '`canConfigure` (TRUST needs a paid plan, Solo and up; AUTO needs ' +
+        'Business or Pro). Read-only.',
       annotations: {
         title: 'Setell autonomy modes',
         readOnlyHint: true,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
     },

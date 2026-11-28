@@ -32,6 +32,9 @@ const PLAYBOOK_SLUGS = [
   'contractor',
   'electrician',
   'plumber',
+  'roofing',
+  'exterior_envelope',
+  'fencing',
 ] as const;
 
 export function registerApplyPlaybookTool(server: McpServer, ctx: ToolRegistrationContext): void {
@@ -52,7 +55,7 @@ export function registerApplyPlaybookTool(server: McpServer, ctx: ToolRegistrati
       annotations: {
         title: 'Apply a Setell trade playbook',
         readOnlyHint: false,
-        destructiveHint: false,
+        destructiveHint: true,
         idempotentHint: true,
         openWorldHint: false,
       },

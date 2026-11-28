@@ -46,7 +46,7 @@ export function registerSelectQuoteTierTool(server: McpServer, ctx: ToolRegistra
       annotations: {
         title: 'Select a Setell quote tier',
         readOnlyHint: false,
-        destructiveHint: false,
+        destructiveHint: true,
         idempotentHint: false,
         openWorldHint: false,
       },

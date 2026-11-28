@@ -48,14 +48,15 @@ export function registerScheduleSendTool(server: McpServer, ctx: ToolRegistratio
       title: 'Schedule a Setell quote send',
       description:
         'Schedule the latest quote on a job to be sent automatically at a future time. The send fires via the canonical pipeline at the next 5-minute cron tick at-or-after scheduledSendAt. Bounds: 1 minute to 30 days in the future. ' +
-        'IMPORTANT: the scheduled send is NOT re-checked by the pricing-analyst (the operator has already approved). If pricing certainty matters, call setell_get_pricing_signal first and surface the verdict before scheduling. ' +
-        'Use setell_cancel_scheduled_send to cancel a pending schedule before it fires.',
+        'IMPORTANT: the scheduled send is NOT re-checked by the pricing-analyst (the operator has already approved). setell_get_pricing_signal returns that check. ' +
+        'Use setell_cancel_scheduled_send to cancel a pending schedule before it fires. ' +
+        'In Trust or Auto, the send is checked when it goes out: a quote that is short on Xero stock or flagged against the price list is not sent, and the owner is notified.',
       annotations: {
         title: 'Schedule a Setell quote send',
         readOnlyHint: false,
-        destructiveHint: false,
+        destructiveHint: true,
         idempotentHint: true,
-        openWorldHint: false,
+        openWorldHint: true,
       },
       inputSchema: InputShape,
     },

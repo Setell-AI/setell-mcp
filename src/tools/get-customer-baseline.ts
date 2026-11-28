@@ -59,6 +59,7 @@ export function registerGetCustomerBaselineTool(
         title: 'Setell customer pricing baseline',
         readOnlyHint: true,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
       inputSchema: InputShape,

@@ -72,6 +72,7 @@ export function registerGetPricingCalibrationTool(
         title: 'Setell pricing report card',
         readOnlyHint: true,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
       inputSchema: InputShape,

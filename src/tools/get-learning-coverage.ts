@@ -54,6 +54,7 @@ export function registerGetLearningCoverageTool(
         title: 'Setell learning-loop coverage',
         readOnlyHint: true,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
     },

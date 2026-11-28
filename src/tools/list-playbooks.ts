@@ -33,6 +33,7 @@ export function registerListPlaybooksTool(server: McpServer, ctx: ToolRegistrati
         title: 'Setell trade playbooks',
         readOnlyHint: true,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
     },

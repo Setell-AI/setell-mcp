@@ -1,0 +1,138 @@
+name: Release
+
+# Publishes @setell/mcp to npm and to the official MCP Registry when a Release
+# is published here. The Setell monorepo's public-mirrors.yml syncs this repo
+# and creates the Release when the package version is new, so nobody runs a
+# publish by hand. Its daily drift check posts to Setell's #alerts while npm or
+# the registry is behind.
+#
+# No stored npm or registry token:
+#   npm          — npm trusted publishing (OIDC). Configure once on npmjs.com:
+#                  @setell/mcp, Settings, Trusted publisher, GitHub Actions,
+#                  Setell-AI / setell-mcp / release.yml.
+#   MCP Registry — mcp-publisher login github-oidc (namespace io.github.Setell-AI).
+# Both steps skip a version that is already published, so a rerun is safe.
+#
+# CONTAINMENT: two jobs.
+#   build   — installs dependencies and runs package code (tsc, the built
+#             server). No id-token, no secret. Its output is one npm tarball.
+#   publish — holds id-token: write. Runs no package code: it publishes the
+#             tarball as-is (npm runs no lifecycle script for a tarball) and
+#             runs the sha256-pinned mcp-publisher binary.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.pack.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: "24"
+
+      - name: The Release tag matches package.json
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          v=$(jq -r .version package.json)
+          [ "${TAG}" = "v${v}" ] || { echo "::error::Release ${TAG} does not match package.json version ${v}."; exit 1; }
+
+      - name: Install (7-day cooldown, no install scripts), build, pack
+        id: pack
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund --ignore-scripts --before="$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)"
+          npm run build
+          node scripts/readme-tools.mjs --check
+          mkdir -p "${RUNNER_TEMP}/pack"
+          # --ignore-scripts: dist/ and README.md were just built and checked.
+          npm pack --ignore-scripts --pack-destination "${RUNNER_TEMP}/pack"
+          echo "version=$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tarball
+          path: ${{ runner.temp }}/pack
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing + MCP Registry OIDC login
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      MCP_PUBLISHER_VERSION: "1.8.9"
+      MCP_PUBLISHER_SHA256: "4d527ca8f1ced0394c962dc925c2a4a4addef441cbefd62501c875e9481823a8"
+    steps:
+      # server.json only, for the registry. Nothing from the checkout runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: server.json
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          # Node 24 ships npm 11, which trusted publishing needs.
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tarball
+          path: ${{ runner.temp }}/pack
+
+      - name: Publish the tarball to npm
+        run: |
+          set -euo pipefail
+          tgz="${RUNNER_TEMP}/pack/setell-mcp-${VERSION}.tgz"
+          [ -f "${tgz}" ] || { echo "::error::${tgz} was not built."; exit 1; }
+          if npm view "@setell/mcp@${VERSION}" version > /dev/null 2>&1; then
+            echo "@setell/mcp ${VERSION} is already on npm."
+          else
+            npm publish "${tgz}" --provenance --access public
+          fi
+
+      - name: Publish to the MCP Registry
+        run: |
+          set -euo pipefail
+          name=$(jq -r .name server.json)
+          sv=$(jq -r .version server.json)
+          [ "${sv}" = "${VERSION}" ] || { echo "::error::server.json is ${sv}, the package is ${VERSION}."; exit 1; }
+          have=$(curl -sS -G https://registry.modelcontextprotocol.io/v0/servers \
+            --data-urlencode "search=${name}" \
+            | jq -r --arg n "${name}" --arg v "${VERSION}" '[.servers[]? | .server // . | select(.name == $n and .version == $v)] | length' || echo 0)
+          if [ "${have}" != "0" ]; then
+            echo "${name} ${VERSION} is already in the MCP Registry."
+            exit 0
+          fi
+          tgz="mcp-publisher_linux_amd64.tar.gz"
+          curl -sSfL -o "${RUNNER_TEMP}/${tgz}" \
+            "https://github.com/modelcontextprotocol/registry/releases/download/v${MCP_PUBLISHER_VERSION}/${tgz}"
+          echo "${MCP_PUBLISHER_SHA256}  ${RUNNER_TEMP}/${tgz}" | sha256sum -c -
+          tar -xzf "${RUNNER_TEMP}/${tgz}" -C "${RUNNER_TEMP}" mcp-publisher
+          "${RUNNER_TEMP}/mcp-publisher" login github-oidc
+          "${RUNNER_TEMP}/mcp-publisher" publish

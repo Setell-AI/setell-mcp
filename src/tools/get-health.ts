@@ -22,14 +22,18 @@ export function registerGetHealthTool(server: McpServer, ctx: ToolRegistrationCo
       title: 'Setell connection health',
       description:
         'Check the Setell connection status. Returns the connected userId (opaque), ' +
-        'the effective plan tier, and whether Gmail and QuickBooks are connected. ' +
-        'Call this first if any other Setell tool fails — it isolates auth/plan ' +
-        'problems from data-shape problems.',
+        'the effective plan tier, and whether Gmail, QuickBooks, and Microsoft 365 ' +
+        "(Outlook) are connected. microsoftAdminApproval.required is true when the user's " +
+        'Microsoft 365 organization needs an IT admin to approve Setell; give the user ' +
+        'microsoftAdminApproval.adminConsentUrl to forward to their admin, then have ' +
+        'them connect again in Settings. When another Setell tool fails, this ' +
+        'result shows whether the cause is sign-in, the plan or the data shape.',
       annotations: {
         title: 'Setell connection health',
         readOnlyHint: true,
         // Hint for clients that distinguish destructive vs. open-world tools.
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
       // No input parameters — empty inputSchema means "tool takes no args".

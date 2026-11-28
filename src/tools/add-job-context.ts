@@ -71,6 +71,7 @@ export function registerAddJobContextTool(server: McpServer, ctx: ToolRegistrati
         title: 'Setell add job context',
         readOnlyHint: false,
         destructiveHint: true,
+        idempotentHint: true,
         openWorldHint: false,
       },
       inputSchema: InputShape,

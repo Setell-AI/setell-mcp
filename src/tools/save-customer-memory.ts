@@ -87,6 +87,7 @@ export function registerSaveCustomerMemoryTool(
         title: 'Setell save customer memory',
         readOnlyHint: false,
         destructiveHint: true,
+        idempotentHint: false,
         openWorldHint: false,
       },
       inputSchema: InputShape,

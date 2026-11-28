@@ -48,6 +48,7 @@ export function registerGetMarginSummaryTool(
         title: 'Setell margin summary',
         readOnlyHint: true,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
       inputSchema: InputShape,

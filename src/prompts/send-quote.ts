@@ -67,9 +67,14 @@ export function registerSendQuotePrompt(server: McpServer): void {
                 "   - `acknowledgePricingWarning: true` ONLY if step 2 was " +
                 'WARN or FLAG and I explicitly said "send anyway"\n' +
                 "4. Report what was sent: recipient, total, quoteVersion, " +
-                'timestamp. If `partialFailure: status_update_failed`, ' +
+                'timestamp. If `alreadySent: true`, say plainly that no ' +
+                'email was sent this time — this version had already gone ' +
+                'to this recipient. If `partialFailure: status_update_failed`, ' +
                 'surface that honestly — the email IS out, but the ' +
-                'in-app status needs a manual nudge.\n\n' +
+                'in-app status needs a manual nudge. If `partialFailure: ' +
+                'status_changed_during_send`, the email IS out but the ' +
+                'quote changed while it was sending — relay `message` and ' +
+                'tell me to check the job.\n\n' +
                 'Critical: do NOT call `setell_send_quote` before my ' +
                 "explicit confirmation in step 3. The 15-minute token " +
                 "TTL is plenty of time to wait.\n\n" +

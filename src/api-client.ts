@@ -15,6 +15,7 @@
  */
 
 import { z } from 'zod';
+import { CLIENT_VERSION_HEADER, PACKAGE_VERSION } from './version.js';
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 const MAX_RETRIES = 2; // initial + 2 retries = 3 attempts max
@@ -26,7 +27,7 @@ const RETRY_BASE_DELAY_MS = 250;
 
 export type ApiErrorCode =
   | 'unauthorized' //   401 — key missing / revoked
-  | 'plan_required' //  402 — Pro-tier feature; surface upgrade URL
+  | 'plan_required' //  402 — capability above the caller's plan; relay backend msg
   | 'forbidden' //      403 — entitled but not allowed (rare)
   | 'not_found' //      404 — id doesn't exist or isn't in this tenant
   | 'rate_limited' //   429 — backend limiter fired
@@ -39,19 +40,42 @@ export class ApiError extends Error {
   override readonly name = 'ApiError';
   readonly code: ApiErrorCode;
   readonly status: number | null;
-  /** Backend may return an upgrade target for plan_required. */
+  /**
+   * Backend may return an upgrade target for plan_required. COARSE — several
+   * routes hardcode 'BUSINESS' regardless of which tier actually unlocks the
+   * denied capability, so prefer `message` when `fromEnvelope` is true.
+   */
   readonly upgradeTo?: 'BUSINESS' | 'PRO';
+  /**
+   * True when `message` is the backend's own error text (the `{ ok: false }`
+   * envelope) rather than a synthesized fallback (HTTP statusText, transport
+   * error). Load-bearing for plan_required: the backend names the exact mode
+   * and tier it denied — "Trust mode requires a paid plan (Solo and up)" —
+   * which is strictly more accurate than anything the client can build from
+   * `upgradeTo`.
+   */
+  readonly fromEnvelope: boolean;
+  /**
+   * The envelope's own `code` (e.g. `BILLING_TRIAL_ACTIVE`), when it sent
+   * one. Lets errorResultFromApi tell a mail billing refusal from the plan
+   * gate, which share HTTP 402.
+   */
+  readonly backendCode?: string;
 
   constructor(
     code: ApiErrorCode,
     message: string,
     status: number | null,
     upgradeTo?: 'BUSINESS' | 'PRO',
+    fromEnvelope = false,
+    backendCode?: string,
   ) {
     super(message);
     this.code = code;
     this.status = status;
     if (upgradeTo) this.upgradeTo = upgradeTo;
+    this.fromEnvelope = fromEnvelope;
+    if (backendCode) this.backendCode = backendCode;
   }
 }
 
@@ -84,6 +108,8 @@ export interface SetellApiClientOptions {
   /** Override timeout for tests. */
   timeoutMs?: number;
 }
+
+type HttpMethod = 'GET' | 'POST' | 'PATCH';
 
 export class SetellApiClient {
   private readonly apiUrl: string;
@@ -151,6 +177,24 @@ export class SetellApiClient {
   }
 
   /**
+   * PATCH a JSON body to a backend route and validate the response.
+   *
+   * For partial updates of one record (a mail campaign's copy brief, one
+   * card's copy). Those handlers write the same state on every call, so the
+   * default 5xx/network retry is safe; `noRetry` is there for any PATCH that
+   * is not.
+   */
+  async patch<T>(
+    path: string,
+    schema: z.ZodType<T>,
+    body: unknown,
+    options: { noRetry?: boolean } = {},
+  ): Promise<T> {
+    const url = this.buildUrl(path);
+    return this.requestWithRetry<T>('PATCH', url, schema, body, options.noRetry === true);
+  }
+
+  /**
    * Build a fully-qualified URL with query params. Undefined values are
    * dropped so callers can pass an options object without filtering.
    */
@@ -167,7 +211,7 @@ export class SetellApiClient {
   }
 
   private async requestWithRetry<T>(
-    method: 'GET' | 'POST',
+    method: HttpMethod,
     url: string,
     schema: z.ZodType<T>,
     body: unknown,
@@ -201,7 +245,7 @@ export class SetellApiClient {
   }
 
   private async requestOnce<T>(
-    method: 'GET' | 'POST',
+    method: HttpMethod,
     url: string,
     schema: z.ZodType<T>,
     body: unknown,
@@ -217,6 +261,7 @@ export class SetellApiClient {
           Authorization: `Bearer ${this.extensionKey}`,
           Accept: 'application/json',
           'User-Agent': this.userAgent,
+          [CLIENT_VERSION_HEADER]: PACKAGE_VERSION,
           ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
         },
         body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -239,20 +284,34 @@ export class SetellApiClient {
       }
 
       const backend = BackendErrorSchema.safeParse(parsed);
-      const message = backend.success
-        ? (backend.data.error ?? backend.data.message ?? response.statusText)
-        : response.statusText;
+      // Distinguish "the backend told us why" from "we fell back to HTTP
+      // statusText" — errorResultFromApi relays the former verbatim.
+      const envelopeMessage = backend.success
+        ? (backend.data.error ?? backend.data.message)
+        : undefined;
+      const message = envelopeMessage ?? response.statusText;
       const upgradeTo = backend.success ? backend.data.upgradeTo : undefined;
 
       const code = mapStatusToCode(response.status);
-      throw new ApiError(code, message || `Setell returned ${response.status}.`, response.status, upgradeTo);
+      throw new ApiError(
+        code,
+        message || `Setell returned ${response.status}.`,
+        response.status,
+        upgradeTo,
+        envelopeMessage !== undefined && envelopeMessage.length > 0,
+        backend.success ? backend.data.code : undefined,
+      );
     }
 
     let json: unknown;
     try {
       json = await response.json();
     } catch {
-      throw new ApiError('shape_mismatch', 'Setell returned an invalid JSON body.', response.status);
+      throw new ApiError(
+        'shape_mismatch',
+        'Setell returned an invalid JSON body.',
+        response.status,
+      );
     }
 
     const parsed = schema.safeParse(json);

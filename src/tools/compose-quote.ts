@@ -71,7 +71,7 @@ export function registerComposeQuoteTool(server: McpServer, ctx: ToolRegistratio
       annotations: {
         title: 'Compose a Setell quote email',
         readOnlyHint: false,
-        destructiveHint: false,
+        destructiveHint: true,
         idempotentHint: false,
         openWorldHint: false,
       },

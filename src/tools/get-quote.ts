@@ -41,13 +41,17 @@ export function registerGetQuoteTool(server: McpServer, ctx: ToolRegistrationCon
       description:
         'Fetch a single Setell quote by id. Returns line items, total, ' +
         'version number, status, customer info, and key timestamps ' +
-        '(sentAt, viewedAt, acceptedAt). Use this once you know the ' +
-        'quote id — get one from setell_find_jobs or the ' +
-        'setell://jobs/{id} resource. Read-only.',
+        '(sentAt, viewedAt, acceptedAt), plus stockCheck: the latest ' +
+        'stored Xero stock check summary (checkedAt, allCovered: at least ' +
+        'one line confirmed in stock and none short or unknown, ' +
+        'shortCount, text), or null. Takes a quote id, as returned ' +
+        'by setell_find_jobs or the setell://jobs/{id} resource. ' +
+        'Read-only.',
       annotations: {
         title: 'Get a Setell quote',
         readOnlyHint: true,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
       inputSchema: inputShape,

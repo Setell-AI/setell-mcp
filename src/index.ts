@@ -30,14 +30,14 @@ import { registerAllTools } from './tools/index.js';
 import { registerAllResources } from './resources/index.js';
 import { registerAllPrompts } from './prompts/index.js';
 import { HealthResponseSchema } from './tools/_shared.js';
+import { PACKAGE_VERSION } from './version.js';
 
-// NOTE: `version` MUST stay in sync with package.json "version" — the MCP
-// client surfaces this string in its server-status panel while npm surfaces
-// package.json's. Two readers of the same logical value; keep them equal.
-// (Cross-boundary-value discipline per CLAUDE.md.) Bump both together on release.
+// `version` comes from PACKAGE_VERSION (version.ts), which MUST equal
+// package.json "version" — the MCP client surfaces this string in its
+// server-status panel while npm surfaces package.json's.
 const SERVER_INFO = {
   name: 'setell',
-  version: '0.8.0',
+  version: PACKAGE_VERSION,
   title: 'Setell',
 } as const;
 
@@ -74,7 +74,7 @@ async function main(): Promise<void> {
         ? `${KEY_ENV_VAR} is set but malformed (must start with "setell_ext_") — ` +
             'listing tools anyway; calls fail until a valid key is set.'
         : `${KEY_ENV_VAR} not set — listing tools anyway; calls fail until a key is set. ` +
-            'Mint one at https://go.setell.ai/settings (Connected Apps → Setell-MCP).',
+            'Mint one at https://go.setell.ai/settings (the API Key card).',
     );
   } else {
     try {

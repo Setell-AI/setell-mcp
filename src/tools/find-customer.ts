@@ -61,14 +61,17 @@ export function registerFindCustomerTool(server: McpServer, ctx: ToolRegistratio
     {
       title: 'Find Setell customers',
       description:
-        'Search Setell customers by email (exact) or name (partial). ' +
-        'Returns each match with jobCount, lifetimeValue (sum of accepted ' +
-        'quote totals), and lastJobAt. At least one of email or name is ' +
-        'required. Read-only.',
+        'Search Setell customers by email (exact) or name (partial). Returns each match ' +
+        'with jobCount, lifetimeValue (sum of accepted quote totals), lastJobAt, ' +
+        'xeroContact (the linked Xero contact: name, contact person, account number, ' +
+        'payment terms, discount; or null) and xeroSuggestion (a name-only Xero match to ' +
+        'accept with setell_accept_xero_contact; or null), plus a top-level xero ' +
+        "('connected' or 'not_connected'). At least one of email or name is required. Read-only.",
       annotations: {
         title: 'Find Setell customers',
         readOnlyHint: true,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
       inputSchema: inputShape,

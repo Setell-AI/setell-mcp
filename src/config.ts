@@ -12,13 +12,15 @@
  *
  * Env vars:
  *   - SETELL_EXTENSION_KEY  (needed for real use) — per-user bearer key minted
- *                            in Settings → Connected Apps → Setell-MCP. Same key
- *                            powers the Chrome extension.
+ *                            in Settings → API Key. Same key powers the Chrome
+ *                            extension and the mobile app.
  *   - SETELL_API_URL        (optional) — defaults to https://go.setell.ai.
  *                            Override for staging or local dev.
  */
 
-// go.setell.ai is the live V2 product; app.setell.ai is the FROZEN V1
+import { PACKAGE_VERSION } from './version.js';
+
+// go.setell.ai is the product (app.setell.ai / V1 was retired 2026-07-24)
 // CASA-audit deployment and does not serve the MCP API (V1/V2 topology).
 const DEFAULT_API_URL = 'https://go.setell.ai';
 export const KEY_ENV_VAR = 'SETELL_EXTENSION_KEY';
@@ -52,9 +54,8 @@ function trimTrailingSlash(url: string): string {
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): McpConfig {
   const apiUrl = trimTrailingSlash(env[API_URL_ENV_VAR]?.trim() || DEFAULT_API_URL);
 
-  // Hard-coded UA; keep in sync with package.json "version" and SERVER_INFO
-  // (index.ts) — bump all three together on release.
-  const userAgent = 'setell-mcp/0.7.4';
+  // From PACKAGE_VERSION (version.ts), the one place the version lives.
+  const userAgent = `setell-mcp/${PACKAGE_VERSION}`;
 
   const rawKey = env[KEY_ENV_VAR]?.trim() ?? '';
   const keyLooksValid = rawKey.startsWith('setell_ext_');

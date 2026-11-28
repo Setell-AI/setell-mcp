@@ -7,12 +7,17 @@
  * `UserAutonomyPolicy` row.
  *
  * Modes:
- *   - WATCH: Boxx pauses on every WARN/FLAG pricing-analyst verdict.
+ *   - WATCH: Setell pauses on every WARN/FLAG pricing-analyst verdict.
  *            Allowed for all plans (downgrade path).
  *   - TRUST: WARN auto-proceeds with a surfaced note; FLAG still asks.
- *            Requires Business or Pro.
+ *            Requires a paid plan (Solo and up).
  *   - AUTO:  WARN auto-proceeds silently; FLAG still asks (load-bearing).
  *            Requires Business or Pro.
+ *
+ * The two paid modes sit on SEPARATE gates on the backend — `canUseTrustMode`
+ * (any paid tier) and `canUseAutoMode` (Business/Pro only). Do not collapse
+ * them back into one "non-WATCH needs Business or Pro" claim: that phrasing
+ * tells a Solo operator to buy Business for a mode they already have.
  *
  * The atomic correctness guards on send_quote (QuoteSendConfirmation
  * token, single-use updateMany) stay in force regardless of mode.
@@ -34,10 +39,10 @@ import {
 
 const InputShape = {
   actionClass: AutonomyActionClassSchema.describe(
-    'The action class to configure. Currently only `send_quote` is supported.',
+    'The action class to configure: `send_quote`, or `xero_write_approved` (needs Xero connected, otherwise not_connected): WATCH asks "Customer approved. Add to Xero?" before a customer-approved quote is written into Xero; TRUST or AUTO writes it automatically. Or `send_mail`: WATCH sends a previewed mail campaign only after the owner says yes; TRUST or AUTO sends a previewed campaign without asking again. The preview and the monthly card cap always apply.',
   ),
   mode: AutonomyModeSchema.describe(
-    'WATCH (default — pause on every pushback), TRUST (auto-proceed on WARN with a note, ask on FLAG), or AUTO (auto-proceed on WARN silently, ask on FLAG). TRUST/AUTO require Business or Pro.',
+    'WATCH (default — pause on every pushback), TRUST (auto-proceed on WARN with a note, ask on FLAG), or AUTO (auto-proceed on WARN silently, ask on FLAG). WATCH is any plan; TRUST requires a paid plan (Solo and up); AUTO requires Business or Pro.',
   ),
 };
 
@@ -54,11 +59,14 @@ export function registerSetAutonomyTool(server: McpServer, ctx: ToolRegistration
         'of mode. Atomic correctness guards (preview-then-confirm tokens, ' +
         'single-use sends) stay in force in every mode. Confirm with the ' +
         'operator before flipping a mode on their behalf — this changes ' +
-        'how Boxx behaves on future sends.',
+        'how Setell behaves on future sends. Action classes: send_quote, ' +
+        'xero_write_approved (needs Xero connected), and send_mail (WATCH ' +
+        'sends a previewed mail campaign only after the owner says yes; ' +
+        'TRUST or AUTO sends it without asking again).',
       annotations: {
         title: 'Set Setell autonomy mode',
         readOnlyHint: false,
-        destructiveHint: false,
+        destructiveHint: true,
         idempotentHint: true,
         openWorldHint: false,
       },

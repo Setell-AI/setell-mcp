@@ -9,7 +9,7 @@
  * surfaces.
  *
  * PATCH semantics: only provided fields change; each provided list REPLACES
- * that whole field — read setell_get_shop_profile first and send the
+ * that whole field — setell_get_shop_profile returns the current list; send the
  * complete updated list.
  *
  * Maps to POST /api/mcp/v1/shop-profile.
@@ -76,15 +76,15 @@ export function registerUpdateShopProfileTool(
       title: 'Update Setell shop profile',
       description:
         "PARTIAL patch of the operator's shop profile — only the fields you " +
-        'pass change; each provided list REPLACES that whole field, so read ' +
-        'setell_get_shop_profile first and send the complete updated list ' +
-        '(to add a machine: existing machines plus the new one). This steers ' +
+        'pass change; each provided list REPLACES that whole field ' +
+        '(to add a machine: existing machines plus the new one), and ' +
+        'setell_get_shop_profile returns the current list. This steers ' +
         'how Setell judges complexity / cycle-time / finish fit on every ' +
         'future draft — confirm with the operator before writing.',
       annotations: {
         title: 'Update Setell shop profile',
         readOnlyHint: false,
-        destructiveHint: false,
+        destructiveHint: true,
         idempotentHint: true,
         openWorldHint: false,
       },

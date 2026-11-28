@@ -8,8 +8,9 @@
  * recommended option can't drift from what the operator actually priced).
  *
  * Stores the options as a group only — the active quote does NOT change
- * until setell_select_quote_tier. Plan-gated AI surface; `no_quote` and
- * `generation_failed` are honest data conditions, not errors.
+ * until setell_select_quote_tier. Plan-gated AI surface; `no_quote`,
+ * `generation_failed` and `quote_too_large` are honest data conditions, not
+ * errors.
  *
  * Maps to POST /api/mcp/v1/quote-tiers/generate.
  */

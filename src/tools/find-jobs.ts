@@ -72,11 +72,14 @@ export function registerFindJobsTool(server: McpServer, ctx: ToolRegistrationCon
         'List Setell jobs filtered by status, customer email, or recency. ' +
         'Use this to find jobs by criteria; use the setell://jobs/{id} resource ' +
         'when you already know a specific job id. Returns up to 50 rows per call ' +
-        'with the most-recently-updated jobs first.',
+        'with the most-recently-updated jobs first. Each row has currentQuoteId (or null ' +
+        'when the job has no quote), the quote id setell_get_quote and ' +
+        'setell_check_inventory take.',
       annotations: {
         title: 'Find Setell jobs',
         readOnlyHint: true,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
       inputSchema: inputShape,

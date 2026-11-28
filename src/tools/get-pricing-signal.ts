@@ -68,6 +68,7 @@ export function registerGetPricingSignalTool(
         title: 'Setell pricing signal',
         readOnlyHint: true,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
       inputSchema: InputShape,

@@ -64,6 +64,7 @@ export function registerGetCustomerMemoryTool(
         title: 'Setell customer memory list',
         readOnlyHint: true,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
       inputSchema: InputShape,

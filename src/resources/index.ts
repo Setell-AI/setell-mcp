@@ -207,7 +207,7 @@ function registerJobResourceTemplate(
 /**
  * setell://autonomy — current per-action-class autonomy modes.
  *
- * Lets the operator @-attach "what's my Boxx behavior right now?"
+ * Lets the operator @-attach "what's Setell's behavior right now?"
  * into a Claude Code chat. Mirrors the `setell_get_autonomy` tool;
  * exposing as a resource means the calling agent doesn't have to
  * round-trip a tool call to load the context.
@@ -226,7 +226,7 @@ function registerAutonomyResource(
         'for the operator. WATCH = pause on every pricing pushback; ' +
         'TRUST = auto-proceed on WARN with a note, ask on FLAG; AUTO = ' +
         'auto-proceed on WARN silently. FLAG always asks regardless of ' +
-        'mode. Read this when you need to reason about how Boxx will ' +
+        'mode. Read this when you need to reason about how Setell will ' +
         'behave on the next send.',
       mimeType: 'application/json',
     },

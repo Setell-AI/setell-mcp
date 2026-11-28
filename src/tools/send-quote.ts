@@ -67,6 +67,7 @@ export function registerSendQuoteTool(server: McpServer, ctx: ToolRegistrationCo
       title: 'Send a Setell quote',
       description:
         'IRREVERSIBLY sends the doorbell email to the customer (V2 outbound via DKIM-delegated Resend or SETELL_DEFAULT). Requires a valid confirmationToken returned by `setell_compose_quote`. ' +
+        'If the result carries `alreadySent: true`, NO email was sent on this call: this version had already gone to this recipient (`sentAt` is when). Tell the operator that, not that a quote was just sent. ' +
         "Runs the pricing-analyst pre-check first — if the quote is materially off-band, returns 409 with `code: pricing_pushback`, a verdict (WARN / FLAG), the analyst's reasoning, an optional recommendedAmount counter, and the comparable layer that fired. Surface the pushback to the operator verbatim; retry the SAME call with `acknowledgePricingWarning: true` only after explicit operator confirmation. " +
         'The atomic QuoteSendConfirmation guard rejects sends after a revision, recipient drift, expired/used tokens, and cross-tenant replay — the safety floor stays load-bearing.',
       annotations: {
@@ -93,7 +94,19 @@ export function registerSendQuoteTool(server: McpServer, ctx: ToolRegistrationCo
         const data = await ctx.api.post('/api/mcp/v1/quotes/send', SendQuoteResponseSchema, body, {
           noRetry: true,
         });
-        return successResultFromJson(data);
+        const result = successResultFromJson(data);
+        if (data.alreadySent) {
+          // `sent: true` in the JSON alone reads as "an email just left". Say
+          // first, in words, that this call sent nothing.
+          result.content.unshift({
+            type: 'text',
+            text:
+              `No email was sent on this call. Version ${data.quoteVersion} of this quote had ` +
+              `already been sent to ${data.sentTo} at ${data.sentAt}, and the customer was not ` +
+              'emailed again. To send something new, revise the quote and compose again.',
+          });
+        }
+        return result;
       } catch (err) {
         if (err instanceof ApiError) return errorResultFromApi(err, 'setell_send_quote');
         throw err;

@@ -31,6 +31,7 @@ export function registerGetShopProfileTool(server: McpServer, ctx: ToolRegistrat
         title: 'Setell shop profile',
         readOnlyHint: true,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
     },

@@ -1,11 +1,12 @@
 {
   "name": "@setell/mcp",
-  "version": "0.10.0",
+  "version": "0.12.0",
+  "mcpName": "io.github.Setell-AI/setell-mcp",
   "description": "Setell-MCP server — drive quote-to-cash from Claude Code, Claude.ai, or any MCP-aware agent. Stdio v0.",
   "type": "module",
   "license": "MIT",
   "author": "Setell (Timber Ridge Capital LLC)",
-  "homepage": "https://go.setell.ai",
+  "homepage": "https://setell.ai/setell-mcp",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/setell-ai/setell-mcp.git"
@@ -37,7 +38,9 @@
     "dev": "tsc -p tsconfig.json --watch",
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "prepublishOnly": "pnpm build"
+    "readme": "node scripts/readme-tools.mjs",
+    "readme:check": "node scripts/readme-tools.mjs --check",
+    "prepublishOnly": "npm run build && node scripts/readme-tools.mjs"
   },
   "publishConfig": {
     "access": "public"
@@ -46,8 +49,8 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.29.0",
-    "zod": "^4.4.3"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26",

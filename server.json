@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Setell-AI/setell-mcp",
+  "title": "Setell",
+  "description": "Quote-to-cash for service businesses: draft, revise and send quotes, invoice to QuickBooks or Xero.",
+  "version": "0.12.0",
+  "websiteUrl": "https://setell.ai/setell-mcp",
+  "repository": {
+    "url": "https://github.com/Setell-AI/setell-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://go.setell.ai/api/mcp"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@setell/mcp",
+      "version": "0.12.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SETELL_EXTENSION_KEY",
+          "description": "Your Setell API key, from go.setell.ai/settings (Settings, API Key).",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

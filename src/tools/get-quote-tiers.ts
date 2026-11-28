@@ -43,6 +43,7 @@ export function registerGetQuoteTiersTool(server: McpServer, ctx: ToolRegistrati
         title: 'List Setell quote tiers',
         readOnlyHint: true,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
       inputSchema: InputShape,

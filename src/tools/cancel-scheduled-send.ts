@@ -44,7 +44,7 @@ export function registerCancelScheduledSendTool(
       annotations: {
         title: 'Cancel a scheduled Setell quote send',
         readOnlyHint: false,
-        destructiveHint: false,
+        destructiveHint: true,
         idempotentHint: true,
         openWorldHint: false,
       },

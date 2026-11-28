@@ -42,6 +42,7 @@ export function registerGetMorningBriefTool(server: McpServer, ctx: ToolRegistra
         title: 'Setell morning brief',
         readOnlyHint: true,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
       // No input parameters.

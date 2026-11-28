@@ -58,6 +58,7 @@ export function registerProposePartsListTool(
         title: 'Setell parts-list proposal',
         readOnlyHint: true,
         destructiveHint: false,
+        idempotentHint: true,
         openWorldHint: false,
       },
       inputSchema: InputShape,
