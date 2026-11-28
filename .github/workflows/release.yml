@@ -78,7 +78,7 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     permissions:
       contents: read
       id-token: write # npm trusted publishing + MCP Registry OIDC login
@@ -129,6 +129,15 @@ jobs:
             echo "${name} ${VERSION} is already in the MCP Registry."
             exit 0
           fi
+          # The registry checks that the npm version exists, and npm takes a few
+          # minutes to serve a new version after it accepts the publish. 0.12.0's
+          # first run failed here with a 404 seconds after npm said "+ 0.12.0".
+          for i in $(seq 1 40); do
+            npm view "@setell/mcp@${VERSION}" version > /dev/null 2>&1 && break
+            [ "${i}" = "40" ] && { echo "::error::npm still doesn't serve @setell/mcp ${VERSION} after 20 minutes. Rerun this workflow."; exit 1; }
+            echo "Waiting for npm to serve @setell/mcp ${VERSION} (${i}/40)."
+            sleep 30
+          done
           tgz="mcp-publisher_linux_amd64.tar.gz"
           curl -sSfL -o "${RUNNER_TEMP}/${tgz}" \
             "https://github.com/modelcontextprotocol/registry/releases/download/v${MCP_PUBLISHER_VERSION}/${tgz}"
