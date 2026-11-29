@@ -71,6 +71,13 @@ Setell also hosts the same tools as a remote MCP server — no Node, no npx, not
 
 Any client that supports remote MCP servers with custom headers (Claude Code, Claude Desktop, API integrations) can use it today. Auth, plan gating, and tenant scoping are identical to the stdio path — same key, same backend.
 
+### Cursor and VS Code (one click)
+
+These links add the hosted endpoint with a browser sign-in, so there's no key and no install:
+
+- [Add Setell to Cursor](https://cursor.com/install-mcp?name=setell&config=eyJ1cmwiOiJodHRwczovL2dvLnNldGVsbC5haS9hcGkvbWNwIn0%3D)
+- [Install Setell in VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=setell&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fgo.setell.ai%2Fapi%2Fmcp%22%7D) (needs GitHub Copilot)
+
 ### Claude.ai (Custom Connector)
 
 Claude.ai's web Custom Connector connects to the hosted endpoint above (`https://go.setell.ai/api/mcp`) with a browser sign-in — no local install and no manual key. Prefer a local server? Claude.ai Desktop can also run the stdio `npx -y @setell/mcp` invocation via the config above.
