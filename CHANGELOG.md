@@ -2,6 +2,11 @@
 
 All notable changes to `@setell/mcp`. Versions before 0.7.0 were internal milestones in the Setell monorepo — **0.7.0 is the first version published to npm.** PR numbers reference the (private) monorepo.
 
+## 0.14.0 — 2026-11-29
+
+- **`setell_schedule_send` needs the preview token in Watch mode.** New optional input `confirmationToken`: the token `setell_compose_quote` returns, passed after the operator has seen the quote preview and the scheduled send time and said yes. In Watch mode (the default) a schedule is set only with it; without it nothing is scheduled and the backend returns 409 `confirmation_required`. A used, expired or mismatched token returns 409 `confirmation_invalid`. The token must be minted with no recipient override, because a scheduled send goes to the customer email on file. Trust and Auto need no token. Cancelling a schedule never needs one. The remote MCP manifest carries the same input and description.
+- **`setell_compose_quote`: a new compose revokes older tokens.** A token minted before the latest compose is no longer valid, and a compose that rewrites the draft clears a pending schedule. The description says to use the token from the newest compose.
+
 ## 0.13.0 — 2026-11-28
 
 - **`setell_get_health` and `setell://health` read every plan.** The connector is on every plan, so the backend reports the caller's effective plan, which can be `SOLO`; 0.12.0 rejected `SOLO` and failed the whole connection probe at startup. The health schema now accepts `FREE`, `SOLO`, `BUSINESS` and `PRO`, and any other plan string, so a plan the backend adds later no longer breaks an installed client.

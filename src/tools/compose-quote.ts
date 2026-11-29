@@ -67,7 +67,7 @@ export function registerComposeQuoteTool(server: McpServer, ctx: ToolRegistratio
       description:
         "Draft the quote email body (AI-generated in the operator's brand voice) AND mint a single-use confirmation token bound to this quote version + recipient. Returns: " +
         '`quote` (id, version, total, lineItems), `email` (to, subject, bodySnippet), `portalUrl`, `customer`, `confirmationToken`, `confirmationExpiresAt`, `recipientOverride`. ' +
-        "Narrate the preview to the operator; on their explicit approval call setell_send_quote with the token verbatim. The token is single-use, expires in 15 minutes, and binds the specific quote version + recipient — any revision or recipient change requires re-composing. Plan-gated (counts against the operator's monthly AI quote quota).",
+        "Narrate the preview to the operator; on their explicit approval call setell_send_quote with the token verbatim. The token is single-use, expires in 15 minutes, and binds the specific quote version + recipient — any revision or recipient change requires re-composing. A token minted before the latest compose is no longer valid; use the token from the newest compose. Plan-gated (counts against the operator's monthly AI quote quota).",
       annotations: {
         title: 'Compose a Setell quote email',
         readOnlyHint: false,
