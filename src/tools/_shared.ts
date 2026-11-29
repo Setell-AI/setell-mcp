@@ -585,6 +585,72 @@ export const CancelScheduledSendResponseSchema = z.object({
 export type CancelScheduledSendResponse = z.infer<typeof CancelScheduledSendResponseSchema>;
 
 // ---------------------------------------------------------------------------
+// Follow-up schemas — setell_nudge_customer + setell_cancel_follow_up.
+//
+// POST /api/mcp/v1/follow-ups answers one of three shapes, discriminated by
+// `status`: a Watch-mode draft (nothing sent, a confirmationToken to confirm
+// with), a follow-up sent now, or one scheduled for `sendAt`.
+// ---------------------------------------------------------------------------
+
+export const NudgeCustomerDraftSchema = z.object({
+  ok: z.literal(true),
+  status: z.literal('needs_confirmation'),
+  followUpId: z.string(),
+  confirmationToken: z.string(),
+  expiresAt: z.string(),
+  preview: z.object({
+    to: z.string(),
+    customerName: z.string(),
+    jobSubject: z.string(),
+    subject: z.string(),
+    message: z.string(),
+    sendAt: z.string().nullable(),
+  }),
+  message: z.string().optional(),
+});
+
+export const NudgeCustomerScheduledSchema = z.object({
+  ok: z.literal(true),
+  status: z.literal('scheduled'),
+  followUpId: z.string(),
+  jobId: z.string(),
+  sendAt: z.string(),
+  sentTo: z.string(),
+  customerName: z.string(),
+  jobSubject: z.string(),
+  message: z.string(),
+});
+
+export const NudgeCustomerSentSchema = z.object({
+  ok: z.literal(true),
+  status: z.literal('sent'),
+  followUpId: z.string(),
+  jobId: z.string(),
+  sentTo: z.string(),
+  customerName: z.string(),
+  jobSubject: z.string(),
+  message: z.string(),
+  outboundEmailId: z.string(),
+  followUpTasksResolved: z.number().int().nonnegative().optional(),
+  followUpTasksApproved: z.number().int().nonnegative().optional(),
+  ledgerSyncFailed: z.boolean().optional(),
+});
+
+export const NudgeCustomerResponseSchema = z.discriminatedUnion('status', [
+  NudgeCustomerDraftSchema,
+  NudgeCustomerScheduledSchema,
+  NudgeCustomerSentSchema,
+]);
+export type NudgeCustomerResponse = z.infer<typeof NudgeCustomerResponseSchema>;
+
+export const CancelFollowUpResponseSchema = z.object({
+  ok: z.literal(true),
+  cancelled: z.literal(true),
+  followUpId: z.string(),
+});
+export type CancelFollowUpResponse = z.infer<typeof CancelFollowUpResponseSchema>;
+
+// ---------------------------------------------------------------------------
 // Learning-coverage schema — setell_get_learning_coverage.
 //
 // Surfaces the operator's vertical-moat metrics: how many customers

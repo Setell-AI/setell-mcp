@@ -5,7 +5,7 @@ Drive your Setell quote-to-cash workflow from any MCP-aware agent — Claude Cod
 [Setell](https://go.setell.ai) is a vertical agent for small-business quote-to-cash (machine shops, contractors, HVAC, service businesses). It ingests inbound email, drafts AI quotes, applies structured revisions, sends invoices, and syncs to QuickBooks. Setell exposes the same agent across three peer surfaces: a web app, the Gmail inbox, and any MCP-aware agent. `@setell/mcp` is the third surface — it lets you ask "what's stale?", "show me the Cooper job", or "draft a follow-up" from whatever agent you live in, without leaving it. Built for operators who run their business from Claude Code, and for bookkeepers and fractional CFOs who drive Setell on behalf of an operator.
 
 <!-- generated:status:start -->
-> **Status:** version `0.14.0`, 75 tools (35 read-only), 6 resources and 8 prompts. The agent channel works on every plan, including Free; plan limits apply. Two transports: the hosted remote connector (`https://go.setell.ai/api/mcp`) and local stdio (`npx -y @setell/mcp`). The counts and tables below are generated from the server itself at each release.
+> **Status:** version `0.15.0`, 77 tools (35 read-only), 6 resources and 8 prompts. The agent channel works on every plan, including Free; plan limits apply. Two transports: the hosted remote connector (`https://go.setell.ai/api/mcp`) and local stdio (`npx -y @setell/mcp`). The counts and tables below are generated from the server itself at each release.
 <!-- generated:status:end -->
 
 ## Requires
@@ -106,7 +106,7 @@ See `docs/BET-3-SETELL-MCP-V0.md` §4 for the full auth model.
 ### Tools (model-invoked)
 
 <!-- generated:tools:start -->
-Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` per the MCP spec. 75 tools: 35 read-only and 40 that change something. 32 are marked destructive: any tool that sends email, writes to QuickBooks or Xero, or records a customer or payment decision. The consequential tools also require `confirmed: true` (the calling agent's statement that the operator said yes), and the server enforces it. Sending a quote is two steps: `setell_compose_quote` returns a preview and a single-use confirmation token, and `setell_send_quote` uses it.
+Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` per the MCP spec. 77 tools: 35 read-only and 42 that change something. 34 are marked destructive: any tool that sends email, writes to QuickBooks or Xero, or records a customer or payment decision. The consequential tools also require `confirmed: true` (the calling agent's statement that the operator said yes), and the server enforces it. Sending a quote is two steps: `setell_compose_quote` returns a preview and a single-use confirmation token, and `setell_send_quote` uses it.
 
 #### Read-only (35)
 
@@ -148,7 +148,7 @@ Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `ope
 | `setell_territory_hazard_tree_search` | Setell hazard tree properties | Properties in one market with a hazard tree: a tree tall enough and close enough to reach the building or house if it fails. |
 | `setell_territory_hazard_tree_record` | Setell hazard tree record | One property's hazard trees: its buildingClass, the counts, then up to 10 trees worst first, each with its species, leafType, tier, score and maximum, scoreText, alarm and alarm text, the score factors with their... |
 
-#### Changes something (40)
+#### Changes something (42)
 
 | Tool | Title | What it does |
 | --- | --- | --- |
@@ -158,6 +158,8 @@ Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `ope
 | `setell_send_quote` | Send a Setell quote | IRREVERSIBLY sends the doorbell email to the customer (V2 outbound via DKIM-delegated Resend or SETELL_DEFAULT). |
 | `setell_schedule_send` | Schedule a Setell quote send | Schedule the latest quote on a job to be sent automatically at a future time. |
 | `setell_cancel_scheduled_send` | Cancel a scheduled Setell quote send | Clear a pending scheduled send on the latest quote of a job. |
+| `setell_nudge_customer` | Send a Setell follow-up email | Email the job's customer a follow-up, under the operator's send_follow_up autonomy mode. |
+| `setell_cancel_follow_up` | Cancel a Setell follow-up email | Cancel a follow-up email that is still a Watch-mode draft or is scheduled for later, by the followUpId setell_nudge_customer returned. |
 | `setell_save_customer_memory` | Setell save customer memory | Persist a single learned pattern about a customer mid-conversation. |
 | `setell_generate_quote_tiers` | Generate Setell quote tiers | Generate good/better/best options around a job's current quote (proven close-rate lifter): GOOD is a leaner lower-priced option, BETTER is the existing baseline (recommended, mirrored verbatim), BEST is an expanded... |
 | `setell_select_quote_tier` | Select a Setell quote tier | Make a chosen good/better/best tier the job's active quote. |

@@ -36,6 +36,8 @@ import { registerComposeQuoteTool } from './compose-quote.js';
 import { registerSendQuoteTool } from './send-quote.js';
 import { registerScheduleSendTool } from './schedule-send.js';
 import { registerCancelScheduledSendTool } from './cancel-scheduled-send.js';
+import { registerNudgeCustomerTool } from './nudge-customer.js';
+import { registerCancelFollowUpTool } from './cancel-follow-up.js';
 import { registerGetLearningCoverageTool } from './get-learning-coverage.js';
 import { registerGetPricingCalibrationTool } from './get-pricing-calibration.js';
 import { registerSaveCustomerMemoryTool } from './save-customer-memory.js';
@@ -104,6 +106,12 @@ export interface ToolRegistrationContext {
  *   - setell_schedule_send         — stamp Quote.scheduledSendAt; cron
  *                                    picks it up on the next 5-min tick
  *   - setell_cancel_scheduled_send — clear pending schedule
+ *
+ * Operator follow-ups (send_follow_up autonomy mode):
+ *   - setell_nudge_customer   — Watch: draft + confirmationToken, sends
+ *                               nothing; confirm to send. Trust/Auto: sends
+ *                               now, or schedules with sendAt.
+ *   - setell_cancel_follow_up — cancel a draft or scheduled follow-up
  *
  * Sprint 6 — moat-visibility:
  *   - setell_get_learning_coverage — surfaces the operator's vertical-
@@ -244,6 +252,8 @@ export function registerAllTools(server: McpServer, ctx: ToolRegistrationContext
   registerSendQuoteTool(server, ctx);
   registerScheduleSendTool(server, ctx);
   registerCancelScheduledSendTool(server, ctx);
+  registerNudgeCustomerTool(server, ctx);
+  registerCancelFollowUpTool(server, ctx);
   registerGetLearningCoverageTool(server, ctx);
   registerGetPricingCalibrationTool(server, ctx);
   registerSaveCustomerMemoryTool(server, ctx);

@@ -2,6 +2,10 @@
 
 All notable changes to `@setell/mcp`. Versions before 0.7.0 were internal milestones in the Setell monorepo — **0.7.0 is the first version published to npm.** PR numbers reference the (private) monorepo.
 
+## 0.15.0 — 2026-11-29
+
+- **`setell_nudge_customer` and `setell_cancel_follow_up`** — follow-up emails to a job's customer under the operator's `send_follow_up` autonomy mode, forwarding to `POST /api/mcp/v1/follow-ups` and `POST /api/mcp/v1/follow-ups/cancel`. In Watch (the default) the first call sends nothing and returns a preview plus a `confirmationToken`; calling again with the token after the operator's yes sends it (or schedules it, when the draft had `sendAt`). In Trust or Auto the first call sends at once, or schedules with `sendAt` (1 minute to 30 days ahead). A scheduled follow-up is not sent if the customer replies first. The send is never retried by the client. The remote MCP manifest carries the same tools.
+
 ## 0.14.0 — 2026-11-29
 
 - **`setell_schedule_send` needs the preview token in Watch mode.** New optional input `confirmationToken`: the token `setell_compose_quote` returns, passed after the operator has seen the quote preview and the scheduled send time and said yes. In Watch mode (the default) a schedule is set only with it; without it nothing is scheduled and the backend returns 409 `confirmation_required`. A used, expired or mismatched token returns 409 `confirmation_invalid`. The token must be minted with no recipient override, because a scheduled send goes to the customer email on file. Trust and Auto need no token. Cancelling a schedule never needs one. The remote MCP manifest carries the same input and description.
