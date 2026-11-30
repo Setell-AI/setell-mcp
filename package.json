@@ -2,7 +2,7 @@
   "name": "@setell/mcp",
   "version": "0.15.0",
   "mcpName": "io.github.Setell-AI/setell-mcp",
-  "description": "Setell-MCP server — drive quote-to-cash from Claude Code, Claude.ai, or any MCP-aware agent. Stdio v0.",
+  "description": "Setell MCP server: draft, revise and send quotes, follow up, and invoice to QuickBooks or Xero from Claude, ChatGPT, Codex, Cursor or any MCP agent. Hosted at https://go.setell.ai/api/mcp with browser sign-in and no key, or run locally over stdio.",
   "type": "module",
   "license": "MIT",
   "author": "Setell (Timber Ridge Capital LLC)",
@@ -22,7 +22,16 @@
     "small-business",
     "service-business",
     "setell",
-    "agent"
+    "agent",
+    "quotes",
+    "quoting",
+    "estimates",
+    "invoices",
+    "quickbooks",
+    "xero",
+    "chatgpt",
+    "contractors",
+    "trades"
   ],
   "bin": {
     "setell-mcp": "dist/index.js"

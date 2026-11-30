@@ -11,12 +11,12 @@ Drive your Setell quote-to-cash workflow from any MCP-aware agent — Claude Cod
 ## Requires
 
 - A [Setell account](https://go.setell.ai) on any plan, including Free. Plan limits apply (for example the monthly AI quote cap on Free), and Pro-only features such as custom PDF templates stay Pro-only.
-- Node.js 18 or newer.
-- An MCP-aware client. Tested with Claude Code, Claude desktop, and the Claude.ai Custom Connector flow.
+- Node.js 18 or newer, for the local stdio server only. The hosted connector needs nothing installed.
+- An MCP-aware client: Claude.ai, Claude Code, ChatGPT, Codex, Cursor, VS Code or any client that speaks MCP.
 
 ## Install
 
-The server is published to npm as `@setell/mcp`. Most clients run it via `npx` so you don't have to install anything globally.
+The hosted connector below needs no install. For the local stdio server, the package is on npm as `@setell/mcp`. Most clients run it with `npx`, so you don't have to install anything globally.
 
 If you do want a global install:
 
@@ -26,15 +26,37 @@ npm install -g @setell/mcp
 
 ## Configure
 
-You need a **Setell API key**. Mint one in your Setell account at **Settings → API Key** ([go.setell.ai/settings](https://go.setell.ai/settings)). The page shows the raw key exactly once — copy it into your MCP client config below. The key is per-user, revocable from the same page, and resolves directly to your Setell tenant. The same key powers the Chrome extension and the mobile app.
+There are two ways to connect. Most people should use the first one.
 
-### Claude Code
+### Hosted connector (no key, no install)
+
+Setell hosts the same tools as a remote MCP server at:
+
+```
+https://go.setell.ai/api/mcp
+```
+
+You sign in to Setell in your browser once (OAuth). There is no key to copy and nothing to install. It works on every plan, including Free.
+
+- **Claude.ai and the Claude app:** Customize, then Connectors, then Add, then **Add custom connector**. Paste the URL and click **Connect**. A connector added here also shows up in Claude Code for the same account.
+- **Claude Code:** `claude mcp add --scope user --transport http setell https://go.setell.ai/api/mcp`, then run `/mcp`, pick **setell** and sign in.
+- **ChatGPT (Business, Enterprise and Edu):** open **Plugins**, click **+**, then **Add custom MCP server**. Paste the URL, choose OAuth, and click **Create as a plugin**. Type `@Setell` in a chat to use it.
+- **Codex:** `codex mcp add setell --url https://go.setell.ai/api/mcp`, then `codex mcp login setell`.
+- **Cursor and VS Code (one click):** [Add Setell to Cursor](https://cursor.com/install-mcp?name=setell&config=eyJ1cmwiOiJodHRwczovL2dvLnNldGVsbC5haS9hcGkvbWNwIn0%3D) · [Install Setell in VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=setell&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fgo.setell.ai%2Fapi%2Fmcp%22%7D) (needs GitHub Copilot)
+
+Step-by-step setup for each client: [setell.ai/docs/mcp-connect](https://setell.ai/docs/mcp-connect).
+
+### Local stdio server (`npx -y @setell/mcp`)
+
+Use this for an MCP client that runs only local servers, or when you want the resources and slash-command prompts listed below. It needs a **Setell API key**: mint one at **Settings → API Key** ([go.setell.ai/settings](https://go.setell.ai/settings)). The page shows the key once. It is per-user, revocable from the same page, and it is the same key the Chrome extension and the mobile app use.
+
+Claude Code:
 
 ```bash
 claude mcp add setell --command "npx -y @setell/mcp" --env SETELL_EXTENSION_KEY=setell_ext_...
 ```
 
-Or edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) / `%APPDATA%\Claude\claude_desktop_config.json` (Windows) directly:
+Claude desktop, Cursor and other clients that take a JSON config:
 
 ```json
 {
@@ -50,56 +72,26 @@ Or edit `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS
 }
 ```
 
-Restart Claude Code (or the desktop app). The Setell tools, resources, and prompts will appear in the server-status panel.
+Restart the client. The Setell tools, resources and prompts appear in its server-status panel.
 
-### Remote endpoint (no local install)
+The hosted endpoint also takes the same key as a header (`Authorization: Bearer setell_ext_...`) for API integrations that can't do a browser sign-in.
 
-Setell also hosts the same tools as a remote MCP server — no Node, no npx, nothing local:
+### Environment variables (stdio only)
 
-```json
-{
-  "mcpServers": {
-    "setell": {
-      "url": "https://go.setell.ai/api/mcp",
-      "headers": {
-        "Authorization": "Bearer setell_ext_..."
-      }
-    }
-  }
-}
-```
-
-Any client that supports remote MCP servers with custom headers (Claude Code, Claude Desktop, API integrations) can use it today. Auth, plan gating, and tenant scoping are identical to the stdio path — same key, same backend.
-
-### Cursor and VS Code (one click)
-
-These links add the hosted endpoint with a browser sign-in, so there's no key and no install:
-
-- [Add Setell to Cursor](https://cursor.com/install-mcp?name=setell&config=eyJ1cmwiOiJodHRwczovL2dvLnNldGVsbC5haS9hcGkvbWNwIn0%3D)
-- [Install Setell in VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=setell&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fgo.setell.ai%2Fapi%2Fmcp%22%7D) (needs GitHub Copilot)
-
-### Claude.ai (Custom Connector)
-
-Claude.ai's web Custom Connector connects to the hosted endpoint above (`https://go.setell.ai/api/mcp`) with a browser sign-in — no local install and no manual key. Prefer a local server? Claude.ai Desktop can also run the stdio `npx -y @setell/mcp` invocation via the config above.
-
-### ChatGPT desktop and other MCP clients
-
-Any client that supports stdio MCP servers can use the `npx -y @setell/mcp` invocation above. Set `SETELL_EXTENSION_KEY` in the client's per-server environment.
-
-### Environment variables
-
-| Variable               | Required | Default                | Notes                                                                                 |
-| ---------------------- | -------- | ---------------------- | ------------------------------------------------------------------------------------- |
-| `SETELL_EXTENSION_KEY` | Yes      | —                      | Per-user bearer key minted at [go.setell.ai/settings](https://go.setell.ai/settings). |
-| `SETELL_API_URL`       | No       | `https://go.setell.ai` | Override for staging / local dev. No trailing slash.                                  |
+| Variable               | Required    | Default                | Notes                                                                                 |
+| ---------------------- | ----------- | ---------------------- | ------------------------------------------------------------------------------------- |
+| `SETELL_EXTENSION_KEY` | Yes (stdio) | —                      | Per-user bearer key minted at [go.setell.ai/settings](https://go.setell.ai/settings). |
+| `SETELL_API_URL`       | No          | `https://go.setell.ai` | Override for staging / local dev. No trailing slash.                                  |
 
 ## How auth works
 
-The MCP server reads `SETELL_EXTENSION_KEY` at boot, calls `/api/mcp/v1/health` once to verify the key, plan, and integrations, and then attaches the key to every backend request as `Authorization: Bearer <key>`. The Setell backend re-resolves the key on every request — the MCP process never holds tenant data and never opens a database connection.
+**Hosted connector:** your client signs in through Setell's OAuth flow (dynamic client registration and PKCE). Setell issues a token scoped to your account, and you can disconnect any agent from **Settings → Connected agents**.
 
-If the key is missing, malformed, revoked, or your plan doesn't qualify, the MCP server exits with a clear error message before any tool registers. The error surfaces in your MCP client's server-status panel rather than as a hung connection.
+**Local stdio server:** the server reads `SETELL_EXTENSION_KEY`, calls `/api/mcp/v1/health` once to check the key, plan and integrations, and attaches the key to every backend request as `Authorization: Bearer <key>`.
 
-See `docs/BET-3-SETELL-MCP-V0.md` §4 for the full auth model.
+Either way, the Setell backend resolves the caller on every request. The MCP process never holds tenant data and never opens a database connection.
+
+The stdio server always starts and lists its tools, even with a missing or wrong key, so MCP inspectors and registries can read it. A missing, wrong or revoked key shows up as an error on the first tool call. A plan limit (for example Free's monthly AI quote cap) comes back as a quota error on the call that hit it.
 
 ## What's in it
 
@@ -243,13 +235,13 @@ Once installed and running, ask your agent any of:
 
 ## Troubleshooting
 
-**"Setell-MCP requires the SETELL_EXTENSION_KEY environment variable."** — The key isn't reaching the spawned process. In Claude Code, check that your `claude_desktop_config.json` has the key under the `env` block (not just exported in your shell — the spawned `npx` process doesn't inherit your shell env).
+**Tool calls fail with a missing-key or 401 error (stdio).** — The key isn't reaching the spawned process. Put it under the server's `env` block in your client config; the spawned `npx` process doesn't inherit variables exported in your shell. Or switch to the hosted connector, which needs no key.
 
 **"Setell could not authenticate the API key."** — The key is revoked, malformed, or belongs to a different environment. Mint a fresh one at [go.setell.ai/settings](https://go.setell.ai/settings).
 
 **A tool call returns a plan-limit error (HTTP 402).** — The account has reached a plan limit, such as the monthly AI quote cap on Free, or the tool needs a feature above the current plan. Upgrade at [go.setell.ai/settings/billing](https://go.setell.ai/settings/billing) to raise it.
 
-**Tools list is empty.** — The boot health probe failed before tools registered. Check your MCP client's server-status panel for the stderr message; the server logs every fatal error there.
+**Not sure the connection works?** — Ask your agent to run `setell_get_health`. It reports your plan and which of Gmail, QuickBooks and Outlook are connected, or the reason the call failed. The stdio server also writes its health-probe result to your client's server-status panel.
 
 ## Links
 

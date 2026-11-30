@@ -2,6 +2,10 @@
 
 All notable changes to `@setell/mcp`. Versions before 0.7.0 were internal milestones in the Setell monorepo — **0.7.0 is the first version published to npm.** PR numbers reference the (private) monorepo.
 
+## Unreleased
+
+- **README leads with the hosted connector.** Configure now starts with `https://go.setell.ai/api/mcp` and browser sign-in (no key, no install), with steps for Claude.ai, Claude Code, ChatGPT, Codex, Cursor and VS Code. The API key moved to the local stdio section. The auth and troubleshooting text no longer says the server exits at boot on a bad key; it always lists its tools and reports the error on the first call. The npm description and keywords name the hosted endpoint and the quoting use. No code change.
+
 ## 0.15.0 — 2026-11-29
 
 - **`setell_nudge_customer` and `setell_cancel_follow_up`** — follow-up emails to a job's customer under the operator's `send_follow_up` autonomy mode, forwarding to `POST /api/mcp/v1/follow-ups` and `POST /api/mcp/v1/follow-ups/cancel`. In Watch (the default) the first call sends nothing and returns a preview plus a `confirmationToken`; calling again with the token after the operator's yes sends it (or schedules it, when the draft had `sendAt`). In Trust or Auto the first call sends at once, or schedules with `sendAt` (1 minute to 30 days ahead). A scheduled follow-up is not sent if the customer replies first. The send is never retried by the client. The remote MCP manifest carries the same tools.
