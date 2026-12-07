@@ -5,7 +5,7 @@ Drive your Setell quote-to-cash workflow from any MCP-aware agent — Claude Cod
 [Setell](https://go.setell.ai) is a vertical agent for small-business quote-to-cash (machine shops, contractors, HVAC, service businesses). It ingests inbound email, drafts AI quotes, applies structured revisions, sends invoices, and syncs to QuickBooks. Setell exposes the same agent across three peer surfaces: a web app, the Gmail inbox, and any MCP-aware agent. `@setell/mcp` is the third surface — it lets you ask "what's stale?", "show me the Cooper job", or "draft a follow-up" from whatever agent you live in, without leaving it. Built for operators who run their business from Claude Code, and for bookkeepers and fractional CFOs who drive Setell on behalf of an operator.
 
 <!-- generated:status:start -->
-> **Status:** version `0.15.0`, 77 tools (35 read-only), 6 resources and 8 prompts. The agent channel works on every plan, including Free; plan limits apply. Two transports: the hosted remote connector (`https://go.setell.ai/api/mcp`) and local stdio (`npx -y @setell/mcp`). The counts and tables below are generated from the server itself at each release.
+> **Status:** version `0.16.0`, 79 tools (35 read-only), 6 resources and 8 prompts. The agent channel works on every plan, including Free; plan limits apply. Two transports: the hosted remote connector (`https://go.setell.ai/api/mcp`) and local stdio (`npx -y @setell/mcp`). The counts and tables below are generated from the server itself at each release.
 <!-- generated:status:end -->
 
 ## Requires
@@ -98,7 +98,7 @@ The stdio server always starts and lists its tools, even with a missing or wrong
 ### Tools (model-invoked)
 
 <!-- generated:tools:start -->
-Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` per the MCP spec. 77 tools: 35 read-only and 42 that change something. 34 are marked destructive: any tool that sends email, writes to QuickBooks or Xero, or records a customer or payment decision. The consequential tools also require `confirmed: true` (the calling agent's statement that the operator said yes), and the server enforces it. Sending a quote is two steps: `setell_compose_quote` returns a preview and a single-use confirmation token, and `setell_send_quote` uses it.
+Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` per the MCP spec. 79 tools: 35 read-only and 44 that change something. 34 are marked destructive: any tool that sends email, writes to QuickBooks or Xero, or records a customer or payment decision. The consequential tools also require `confirmed: true` (the calling agent's statement that the operator said yes), and the server enforces it. Sending a quote is two steps: `setell_compose_quote` returns a preview and a single-use confirmation token, and `setell_send_quote` uses it.
 
 #### Read-only (35)
 
@@ -140,7 +140,7 @@ Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `ope
 | `setell_territory_hazard_tree_search` | Setell hazard tree properties | Properties in one market with a hazard tree: a tree tall enough and close enough to reach the building or house if it fails. |
 | `setell_territory_hazard_tree_record` | Setell hazard tree record | One property's hazard trees: its buildingClass, the counts, then up to 10 trees worst first, each with its species, leafType, tier, score and maximum, scoreText, alarm and alarm text, the score factors with their... |
 
-#### Changes something (42)
+#### Changes something (44)
 
 | Tool | Title | What it does |
 | --- | --- | --- |
@@ -177,6 +177,8 @@ Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `ope
 | `setell_unlink_xero_contact` | Unlink a customer from its Xero contact | Remove the link between a Setell customer and its Xero contact. |
 | `setell_flag_roof_score` | Setell flag a roof score | Record the operator's disagreement with a served roof score. |
 | `setell_portfolio_import` | Setell import addresses into a portfolio | Add the operator's own addresses to a portfolio, by portfolioId or by name (the live portfolio with that exact name, created when there is none). |
+| `setell_activation_email_match` | Setell email match | Email match: an email address for each property, from the identity vendor. |
+| `setell_activation_household_income` | Setell household income | Household income: an income band for each property, from the identity vendor. |
 | `setell_mail_create_campaign` | Setell create mail campaign | Create a draft postcard campaign and fill it from the operator's prospect list in one call: worst roof first, from the live territories (or the one territoryId), buildings in the markets on this account only, up to... |
 | `setell_mail_set_copy_brief` | Setell set mail campaign copy brief | Change a draft mail campaign: the copyBrief the AI copy is written to (businessName, tone friendly, direct, premium or urgent, callToAction, optional offer, extraInstructions and recipientKind), and/or its name, card... |
 | `setell_mail_write_copy_samples` | Setell write mail copy samples | Write AI copy for a draft campaign's first 5 cards (oldest first), so the operator can judge the copy brief before every card is written. |

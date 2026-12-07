@@ -5,7 +5,7 @@
  * (api-client.ts) to decide which autonomy classes this build can parse.
  * Bump this and package.json together on release.
  */
-export const PACKAGE_VERSION = '0.15.0';
+export const PACKAGE_VERSION = '0.16.0';
 
 /**
  * Sent on every backend request. The backend lists an autonomy class added

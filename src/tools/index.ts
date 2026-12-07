@@ -67,6 +67,7 @@ import { registerTerritoryTools } from './territory.js';
 import { registerFlagRoofScoreTool } from './flag-roof-score.js';
 import { registerPortfolioTools } from './portfolio.js';
 import { registerXeroContactTools } from './xero-contacts.js';
+import { registerDataActivationTools } from './data-activation.js';
 import { registerMailCampaignTools } from './mail-campaigns.js';
 import { registerHazardTreeTools } from './hazard-trees.js';
 
@@ -217,6 +218,10 @@ export interface ToolRegistrationContext {
  *   - setell_draft_quote            — start the AI first draft for a job with
  *                                     no quote (async; read with get_quote).
  *
+ * Data activation (per property, buildings and homes alike; no token previews and returns one, the token confirms once):
+ *   - setell_activation_email_match      — an email per property, from the identity vendor.
+ *   - setell_activation_household_income — an income band per property, from the vendor.
+ *
  * Mail campaigns (postcards to roofs from the prospect list; only send mails):
  *   - setell_mail_list_campaigns / setell_mail_campaign_status — read-only.
  *   - setell_mail_create_campaign    — a draft plus its audience, in one call.
@@ -283,6 +288,7 @@ export function registerAllTools(server: McpServer, ctx: ToolRegistrationContext
   registerXeroContactTools(server, ctx);
   registerFlagRoofScoreTool(server, ctx);
   registerPortfolioTools(server, ctx);
+  registerDataActivationTools(server, ctx);
   registerMailCampaignTools(server, ctx);
   registerHazardTreeTools(server, ctx);
 }
