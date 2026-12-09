@@ -24,6 +24,7 @@
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import type { Implementation } from '@modelcontextprotocol/sdk/types.js';
 import { KEY_ENV_VAR, loadConfig } from './config.js';
 import { ApiError, SetellApiClient } from './api-client.js';
 import { registerAllTools } from './tools/index.js';
@@ -35,11 +36,23 @@ import { PACKAGE_VERSION } from './version.js';
 // `version` comes from PACKAGE_VERSION (version.ts), which MUST equal
 // package.json "version" — the MCP client surfaces this string in its
 // server-status panel while npm surfaces package.json's.
-const SERVER_INFO = {
+// `icons` and `websiteUrl` match the remote server's (src/lib/mcp-remote/
+// manifest.ts) so clients show Setell's own mark on both surfaces.
+// Copied by hand from MCP_SERVER_ICONS there; change it, this and server.json together.
+const SERVER_INFO: Implementation = {
   name: 'setell',
   version: PACKAGE_VERSION,
   title: 'Setell',
-} as const;
+  icons: [
+    {
+      src: 'https://setell.ai/logo/setell-mark-512.png',
+      mimeType: 'image/png',
+      sizes: ['512x512'],
+    },
+    { src: 'https://setell.ai/favicon.svg', mimeType: 'image/svg+xml', sizes: ['any'] },
+  ],
+  websiteUrl: 'https://setell.ai',
+};
 
 /**
  * Stderr is the only safe channel for human-readable log output — stdout is
