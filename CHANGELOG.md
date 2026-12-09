@@ -2,6 +2,10 @@
 
 All notable changes to `@setell/mcp`. Versions before 0.7.0 were internal milestones in the Setell monorepo — **0.7.0 is the first version published to npm.** PR numbers reference the (private) monorepo.
 
+## 0.17.0 — 2026-12-09
+
+- Territory search: filter by rooftop unit count and class.
+
 ## 0.16.0 — 2026-12-05
 
 - **`setell_activation_email_match` and `setell_activation_household_income`** — data activation lookups for up to 500 properties, forwarding to `POST /api/mcp/v1/data-activation/email-match` and `POST /api/mcp/v1/data-activation/household-income`. The first call looks nothing up: it returns the count, the price and a `confirmationToken`. Calling again with the same `buildingIds` and the token, after the operator says yes, runs the lookup and bills each matched row. A property already looked up is not looked up or billed again. The token is single use and bound to the operator, the lookup type, the property set and the price. The client never retries a confirmed call. Until an identity vendor is configured, both answer `not_configured`. The remote MCP manifest carries the same tools.
