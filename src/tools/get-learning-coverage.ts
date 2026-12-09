@@ -38,7 +38,7 @@ export function registerGetLearningCoverageTool(
   server.registerTool(
     'setell_get_learning_coverage',
     {
-      title: 'Setell learning-loop coverage',
+      title: 'How much Setell has learned',
       description:
         "How deep is the operator's vertical-moat data? Returns aggregate " +
         'counts: total SIGNED quotes contributing, distinct customers with ' +
@@ -51,7 +51,7 @@ export function registerGetLearningCoverageTool(
         'deep — Setell has 12 signed kitchens to compare against"). ' +
         'Read-only.',
       annotations: {
-        title: 'Setell learning-loop coverage',
+        title: 'How much Setell has learned',
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,

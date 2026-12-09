@@ -29,7 +29,7 @@ export function registerListCapabilitiesTool(
   server.registerTool(
     'setell_list_capabilities',
     {
-      title: 'Setell composable capabilities',
+      title: 'What Setell can do',
       description:
         "List Setell's composable capability modules — the pipeline stages " +
         '(pricing, proposal, delivery, follow-up) an operator can wire to ' +
@@ -39,7 +39,7 @@ export function registerListCapabilitiesTool(
         'changes. setell_configure_capability and setell_compose_service ' +
         'take the module ids it returns. Read-only.',
       annotations: {
-        title: 'Setell composable capabilities',
+        title: 'What Setell can do',
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,

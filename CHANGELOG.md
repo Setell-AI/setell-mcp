@@ -2,6 +2,10 @@
 
 All notable changes to `@setell/mcp`. Versions before 0.7.0 were internal milestones in the Setell monorepo — **0.7.0 is the first version published to npm.** PR numbers reference the (private) monorepo.
 
+## 0.18.1 — 2026-12-09
+
+- Plain-language tool titles. Seven tools now have titles a service-business owner would use, for example `setell_get_pricing_signal` is "Check a price against your past jobs" (was "Setell pricing signal"). Tool names, inputs and outputs are unchanged. The remote MCP manifest carries the same titles.
+
 ## 0.18.0 — 2026-12-09
 
 - **`setell_get_activation_results`: counts by job ZIP / postcode.** The response carries `byPostalCode` next to `byArea`: the same counts (inquiries, quoted, won, won and paid revenue, rates) per job postal code, with the most common job city for each code. A US ZIP+4 counts under its 5-digit ZIP. Jobs with no usable postal code count under `Unknown`. The field is optional in the schema, so this build still reads a backend that does not send it. The remote MCP manifest carries the same description.

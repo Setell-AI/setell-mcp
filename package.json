@@ -1,6 +1,6 @@
 {
   "name": "@setell/mcp",
-  "version": "0.18.0",
+  "version": "0.18.1",
   "mcpName": "io.github.Setell-AI/setell-mcp",
   "description": "Setell MCP server: draft, revise and send quotes, follow up, and invoice to QuickBooks or Xero from Claude, ChatGPT, Codex, Cursor or any MCP agent. Hosted at https://go.setell.ai/api/mcp with browser sign-in and no key, or run locally over stdio.",
   "type": "module",

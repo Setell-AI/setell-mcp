@@ -50,7 +50,7 @@ export function registerGetPricingSignalTool(
   server.registerTool(
     'setell_get_pricing_signal',
     {
-      title: 'Setell pricing signal',
+      title: 'Check a price against your past jobs',
       description:
         "Get Setell's pricing-analyst verdict on a quote BEFORE you send it. " +
         "Setell compares the quote's total against the operator's own history " +
@@ -65,7 +65,7 @@ export function registerGetPricingSignalTool(
         'own voice. FLAG verdicts always warrant a confirmation prompt; ' +
         'WARN is autonomy-mode-dependent. Read-only.',
       annotations: {
-        title: 'Setell pricing signal',
+        title: 'Check a price against your past jobs',
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,

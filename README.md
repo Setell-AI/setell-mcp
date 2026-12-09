@@ -5,7 +5,7 @@ Drive your Setell quote-to-cash workflow from any MCP-aware agent — Claude Cod
 [Setell](https://go.setell.ai) is a vertical agent for small-business quote-to-cash (machine shops, contractors, HVAC, service businesses). It ingests inbound email, drafts AI quotes, applies structured revisions, sends invoices, and syncs to QuickBooks. Setell exposes the same agent across three peer surfaces: a web app, the Gmail inbox, and any MCP-aware agent. `@setell/mcp` is the third surface — it lets you ask "what's stale?", "show me the Cooper job", or "draft a follow-up" from whatever agent you live in, without leaving it. Built for operators who run their business from Claude Code, and for bookkeepers and fractional CFOs who drive Setell on behalf of an operator.
 
 <!-- generated:status:start -->
-> **Status:** version `0.18.0`, 79 tools (35 read-only), 6 resources and 8 prompts. The agent channel works on every plan, including Free; plan limits apply. Two transports: the hosted remote connector (`https://go.setell.ai/api/mcp`) and local stdio (`npx -y @setell/mcp`). The counts and tables below are generated from the server itself at each release.
+> **Status:** version `0.18.1`, 79 tools (35 read-only), 6 resources and 8 prompts. The agent channel works on every plan, including Free; plan limits apply. Two transports: the hosted remote connector (`https://go.setell.ai/api/mcp`) and local stdio (`npx -y @setell/mcp`). The counts and tables below are generated from the server itself at each release.
 <!-- generated:status:end -->
 
 ## Requires
@@ -109,12 +109,12 @@ Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `ope
 | `setell_get_quote` | Get a Setell quote | Fetch a single Setell quote by id. |
 | `setell_find_customer` | Find Setell customers | Search Setell customers by email (exact) or name (partial). |
 | `setell_get_morning_brief` | Setell morning brief | Today's Setell snapshot: new inbound jobs in the last 24h, quotes awaiting review, quotes sent without response for >3 days, top 3 hot prospects (recent viewers who haven't accepted), and revenue from deals won this... |
-| `setell_get_pricing_signal` | Setell pricing signal | Get Setell's pricing-analyst verdict on a quote BEFORE you send it. |
+| `setell_get_pricing_signal` | Check a price against your past jobs | Get Setell's pricing-analyst verdict on a quote BEFORE you send it. |
 | `setell_propose_parts_list` | Setell parts-list proposal | Derive a full parts-list proposal for a job from the operator's OWN history: similar past jobs are mined for co-occurring parts, adapted to this job, and each part returns priced from the operator's history with a... |
 | `setell_get_autonomy` | Setell autonomy modes | Show the operator's per-action-class autonomy modes. |
 | `setell_get_shop_profile` | Setell shop profile | Read the operator's shop profile — the capability sheet quotes are judged against: machines (name × count, envelope notes), finishing processes (in-house vs outsourced), materials commonly run, and a free-form... |
-| `setell_get_customer_baseline` | Setell customer pricing baseline | Read the operator's learned pricing baseline for a specific customer. |
-| `setell_get_learning_coverage` | Setell learning-loop coverage | How deep is the operator's vertical-moat data? |
+| `setell_get_customer_baseline` | What this customer usually pays | Read the operator's learned pricing baseline for a specific customer. |
+| `setell_get_learning_coverage` | How much Setell has learned | How deep is the operator's vertical-moat data? |
 | `setell_get_pricing_calibration` | Setell pricing report card | How RIGHT has Setell's pricing memory been? |
 | `setell_get_customer_memory` | Setell customer memory list | List every CustomerMemory row Setell has stored for a specific customer — pricing patterns, preferences, communication style. |
 | `setell_get_quote_tiers` | List Setell quote tiers | List the good/better/best option groups generated for a job (most recent first) — each tier's label, summary, line items, total, and whether the base quote is still current (baseIsCurrent: false means select will... |
@@ -125,8 +125,8 @@ Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `ope
 | `setell_get_margin_summary` | Setell margin summary | Realized margin across the operator's recent WON jobs: revenue-weighted overall margin (honestly-costed jobs only), per-jobType averages (worst first), the 3 worst jobs, the count below their target margin, and how... |
 | `setell_get_activation_results` | Setell activation results | Which lead sources turned into quotes and won revenue in the window: mailers / QR responses, the website intake form (incl. |
 | `setell_list_playbooks` | Setell trade playbooks | List Setell's curated trade playbooks — behavior starter-configs (intake guidance, structure-only starter quote templates, setup suggestions; never prices) — and which one the operator has applied. |
-| `setell_list_capabilities` | Setell composable capabilities | List Setell's composable capability modules — the pipeline stages (pricing, proposal, delivery, follow-up) an operator can wire to their own preferences — with each module’s JSON config schema, defaults, whether it... |
-| `setell_list_services` | Operator service catalog | List the services THIS operator has defined for their own business — name, price drivers, quote structure, season, and status (DRAFT/ACTIVE/ARCHIVED). |
+| `setell_list_capabilities` | What Setell can do | List Setell's composable capability modules — the pipeline stages (pricing, proposal, delivery, follow-up) an operator can wire to their own preferences — with each module’s JSON config schema, defaults, whether it... |
+| `setell_list_services` | Your services | List the services THIS operator has defined for their own business — name, price drivers, quote structure, season, and status (DRAFT/ACTIVE/ARCHIVED). |
 | `setell_list_inbox` | List pending inbound emails | List inbound emails awaiting review (newest first, max 50) — sender, subject, received time, short preview. |
 | `setell_check_inventory` | Check Xero stock for a quote | Check a quote against the operator's live Xero stock: per line, whether stock covers it (in_stock, short, not_tracked, not_matched, unknown), plus a one-line shortage. |
 | `setell_territory_search` | Setell Territory list | The Territory list: the same ranked roofs the operator sees on the Territory page, worst first, across the markets on this account. |
@@ -161,11 +161,11 @@ Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `ope
 | `setell_draft_quote` | Setell draft quote | Starts Setell's AI quote draft for a job that has no quote yet, priced from this operator's own past jobs and price list. |
 | `setell_configure_capability` | Configure a Setell capability | Change one Setell capability module (from setell_list_capabilities). |
 | `setell_compose_service` | Compose a Setell service | Wire several Setell capability modules at once — the composition call. |
-| `setell_define_service` | Define an operator service | Create or update one of THIS operator’s own services (e.g. |
+| `setell_define_service` | Add a service you offer | Create or update one of THIS operator’s own services (e.g. |
 | `setell_set_service_status` | Publish or archive an operator service | Take one of the operator’s own services live (publish) or stop offering it (archive). |
 | `setell_approve_inbound_email` | Approve a pending inbound email | Approve a pending inbound email from setell_list_inbox — creates the job (and customer if new) and queues AI drafting. |
 | `setell_reject_inbound_email` | Reject a pending inbound email | Reject a pending inbound email — spam, not a lead, or duplicate. |
-| `setell_approve_quote` | Approve a draft quote (internal) | Approve a DRAFT quote internally — it becomes the live SENT version; prior versions are superseded. |
+| `setell_approve_quote` | Approve a draft quote | Approve a DRAFT quote internally — it becomes the live SENT version; prior versions are superseded. |
 | `setell_accept_quote_on_behalf` | Accept a quote on the customer's behalf | Mark a SENT quote ACCEPTED on the customer's behalf — they said yes by phone, meeting, or email outside the portal. |
 | `setell_reject_quote` | Reject a quote | Mark a quote REJECTED — the customer's no (by: CUSTOMER, default) or the operator withdrawing (by: OWNER). |
 | `setell_create_invoice` | Create an invoice | Create an invoice for an accepted/signed job in the operator's connected accounting system (QuickBooks precedence over Xero). |

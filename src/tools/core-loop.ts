@@ -142,7 +142,7 @@ export function registerCoreLoopTools(server: McpServer, ctx: ToolRegistrationCo
   server.registerTool(
     'setell_approve_quote',
     {
-      title: 'Approve a draft quote (internal)',
+      title: 'Approve a draft quote',
       description:
         'Approve a DRAFT quote internally — it becomes the live SENT version; prior versions ' +
         'are superseded. Does NOT email the customer (use setell_compose_quote + ' +
@@ -153,7 +153,7 @@ export function registerCoreLoopTools(server: McpServer, ctx: ToolRegistrationCo
         confirmed: z.literal(true).describe(CONFIRMED_DESC),
       },
       annotations: {
-        title: 'Approve a draft quote (internal)',
+        title: 'Approve a draft quote',
         readOnlyHint: false,
         destructiveHint: true,
         idempotentHint: false,

@@ -25,7 +25,7 @@ export function registerListServicesTool(server: McpServer, ctx: ToolRegistratio
   server.registerTool(
     'setell_list_services',
     {
-      title: 'Operator service catalog',
+      title: 'Your services',
       description:
         'List the services THIS operator has defined for their own business — ' +
         'name, price drivers, quote structure, season, and status ' +
@@ -40,7 +40,7 @@ export function registerListServicesTool(server: McpServer, ctx: ToolRegistratio
           .describe('Filter to one status. Omit for all.'),
       },
       annotations: {
-        title: 'Operator service catalog',
+        title: 'Your services',
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,

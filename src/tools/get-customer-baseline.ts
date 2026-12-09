@@ -45,7 +45,7 @@ export function registerGetCustomerBaselineTool(
   server.registerTool(
     'setell_get_customer_baseline',
     {
-      title: 'Setell customer pricing baseline',
+      title: 'What this customer usually pays',
       description:
         "Read the operator's learned pricing baseline for a specific " +
         'customer. Returns one row per jobType scope (e.g. ' +
@@ -56,7 +56,7 @@ export function registerGetCustomerBaselineTool(
         '"what did I charge Cooper last time?" / "how many signed quotes ' +
         'does this customer have?" Read-only.',
       annotations: {
-        title: 'Setell customer pricing baseline',
+        title: 'What this customer usually pays',
         readOnlyHint: true,
         destructiveHint: false,
         idempotentHint: true,

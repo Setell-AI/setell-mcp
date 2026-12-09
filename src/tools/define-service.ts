@@ -73,7 +73,7 @@ export function registerDefineServiceTool(server: McpServer, ctx: ToolRegistrati
   server.registerTool(
     'setell_define_service',
     {
-      title: 'Define an operator service',
+      title: 'Add a service you offer',
       description:
         'Create or update one of THIS operator’s own services (e.g. a roofer ' +
         'adding snow removal for the winter). Partial patch keyed by slug. A ' +
@@ -115,7 +115,7 @@ export function registerDefineServiceTool(server: McpServer, ctx: ToolRegistrati
         dryRun: z.boolean().optional().describe('Preview only — write nothing.'),
       },
       annotations: {
-        title: 'Define an operator service',
+        title: 'Add a service you offer',
         readOnlyHint: false,
         destructiveHint: true,
         idempotentHint: true,
