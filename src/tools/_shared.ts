@@ -1304,6 +1304,16 @@ export const ActivationResultsResponseSchema = z.object({
       }),
     ),
     byArea: z.array(z.object({ ...ActivationCountsShape, area: z.string() })),
+    // Optional: a server deployed before the postal-code split omits it.
+    byPostalCode: z
+      .array(
+        z.object({
+          ...ActivationCountsShape,
+          postalCode: z.string(),
+          city: z.string().nullable(),
+        }),
+      )
+      .optional(),
   }),
 });
 export type ActivationResultsResponse = z.infer<typeof ActivationResultsResponseSchema>;
