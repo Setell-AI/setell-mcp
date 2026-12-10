@@ -1711,6 +1711,11 @@ const CustomerTwinGeometrySchema = z.object({
       level: z.string().nullable(),
     }),
   ),
+  /**
+   * The lot the building stands on: its boundary ring in the twin's frame metres and its area. No
+   * id, source, owner, address or lon/lat; any other key is stripped. Optional, as on the server.
+   */
+  parcel: z.object({ ring: z.array(Pair).min(3), area_m2: z.number() }).optional(),
 });
 
 const CustomerAssetObservationSchema = z.object({
