@@ -5,7 +5,7 @@ Drive your Setell quote-to-cash workflow from any MCP-aware agent — Claude Cod
 [Setell](https://go.setell.ai) is a vertical agent for small-business quote-to-cash (machine shops, contractors, HVAC, service businesses). It ingests inbound email, drafts AI quotes, applies structured revisions, sends invoices, and syncs to QuickBooks. Setell exposes the same agent across three peer surfaces: a web app, the Gmail inbox, and any MCP-aware agent. `@setell/mcp` is the third surface — it lets you ask "what's stale?", "show me the Cooper job", or "draft a follow-up" from whatever agent you live in, without leaving it. Built for operators who run their business from Claude Code, and for bookkeepers and fractional CFOs who drive Setell on behalf of an operator.
 
 <!-- generated:status:start -->
-> **Status:** version `0.18.1`, 79 tools (35 read-only), 6 resources and 8 prompts. The agent channel works on every plan, including Free; plan limits apply. Two transports: the hosted remote connector (`https://go.setell.ai/api/mcp`) and local stdio (`npx -y @setell/mcp`). The counts and tables below are generated from the server itself at each release.
+> **Status:** version `0.18.2`, 79 tools (34 read-only), 6 resources and 8 prompts. The agent channel works on every plan, including Free; plan limits apply. Two transports: the hosted remote connector (`https://go.setell.ai/api/mcp`) and local stdio (`npx -y @setell/mcp`). The counts and tables below are generated from the server itself at each release.
 <!-- generated:status:end -->
 
 ## Requires
@@ -98,9 +98,9 @@ The stdio server always starts and lists its tools, even with a missing or wrong
 ### Tools (model-invoked)
 
 <!-- generated:tools:start -->
-Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` per the MCP spec. 79 tools: 35 read-only and 44 that change something. 34 are marked destructive: any tool that sends email, writes to QuickBooks or Xero, or records a customer or payment decision. The consequential tools also require `confirmed: true` (the calling agent's statement that the operator said yes), and the server enforces it. Sending a quote is two steps: `setell_compose_quote` returns a preview and a single-use confirmation token, and `setell_send_quote` uses it.
+Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint` per the MCP spec. 79 tools: 34 read-only and 45 that change something. 36 are marked destructive: any tool that sends email, writes to QuickBooks or Xero, or records a customer or payment decision. The consequential tools also require `confirmed: true` (the calling agent's statement that the operator said yes), and the server enforces it. Sending a quote is two steps: `setell_compose_quote` returns a preview and a single-use confirmation token, and `setell_send_quote` uses it.
 
-#### Read-only (35)
+#### Read-only (34)
 
 | Tool | Title | What it does |
 | --- | --- | --- |
@@ -128,7 +128,6 @@ Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `ope
 | `setell_list_capabilities` | What Setell can do | List Setell's composable capability modules — the pipeline stages (pricing, proposal, delivery, follow-up) an operator can wire to their own preferences — with each module’s JSON config schema, defaults, whether it... |
 | `setell_list_services` | Your services | List the services THIS operator has defined for their own business — name, price drivers, quote structure, season, and status (DRAFT/ACTIVE/ARCHIVED). |
 | `setell_list_inbox` | List pending inbound emails | List inbound emails awaiting review (newest first, max 50) — sender, subject, received time, short preview. |
-| `setell_check_inventory` | Check Xero stock for a quote | Check a quote against the operator's live Xero stock: per line, whether stock covers it (in_stock, short, not_tracked, not_matched, unknown), plus a one-line shortage. |
 | `setell_territory_search` | Setell Territory list | The Territory list: the same ranked roofs the operator sees on the Territory page, worst first, across the markets on this account. |
 | `setell_territory_roof_record` | Setell Territory roof | One Territory roof with provenance: its list row (condition words, confidence, rank, parcel-building line, owner through the rights engine) plus the property record's Roof Health word and explanation, the recommended... |
 | `setell_preview_roof_quote` | Setell preview a roof quote | What "Start a quote" would create for ONE scope on a Territory roof: the lines, quantities and unit prices, the total, and where each price comes from (price_book, past_quotes, benchmark, or estimate: a line no... |
@@ -140,7 +139,7 @@ Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `ope
 | `setell_territory_hazard_tree_search` | Setell hazard tree properties | Properties in one market with a hazard tree: a tree tall enough and close enough to reach the building or house if it fails. |
 | `setell_territory_hazard_tree_record` | Setell hazard tree record | One property's hazard trees: its buildingClass, the counts, then up to 10 trees worst first, each with its species, leafType, tier, score and maximum, scoreText, alarm and alarm text, the score factors with their... |
 
-#### Changes something (44)
+#### Changes something (45)
 
 | Tool | Title | What it does |
 | --- | --- | --- |
@@ -170,6 +169,7 @@ Every tool declares `readOnlyHint`, `destructiveHint`, `idempotentHint` and `ope
 | `setell_reject_quote` | Reject a quote | Mark a quote REJECTED — the customer's no (by: CUSTOMER, default) or the operator withdrawing (by: OWNER). |
 | `setell_create_invoice` | Create an invoice | Create an invoice for an accepted/signed job in the operator's connected accounting system (QuickBooks precedence over Xero). |
 | `setell_push_quote_to_accounting` | Push a quote to Xero | Push an approved quote into the operator's accounting system (Xero) as a draft quote. |
+| `setell_check_inventory` | Check Xero stock for a quote | Check a quote against the operator's live Xero stock: per line, whether stock covers it (in_stock, short, not_tracked, not_matched, unknown), plus a one-line shortage. |
 | `setell_mark_paid_offline` | Record an offline payment | Record an out-of-band payment (cash, check, ACH, wire) and mark the job PAID. |
 | `setell_create_job_from_roof` | Setell start a quote from a roof | Turn a Territory roof into a Setell job the operator can quote. |
 | `setell_link_xero_contact` | Link a customer to a Xero contact | Link a Setell customer to one of the operator's Xero contacts (a contactId from setell_search_xero_contacts), so quotes print its billing details, payment terms and discount and pushes go to that contact. |

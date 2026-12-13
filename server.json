@@ -3,7 +3,7 @@
   "name": "io.github.Setell-AI/setell-mcp",
   "title": "Setell",
   "description": "Quote-to-cash for service businesses: draft, revise and send quotes, invoice to QuickBooks or Xero.",
-  "version": "0.18.1",
+  "version": "0.18.2",
   "websiteUrl": "https://setell.ai/setell-mcp",
   "icons": [
     {
@@ -31,7 +31,7 @@
     {
       "registryType": "npm",
       "identifier": "@setell/mcp",
-      "version": "0.18.1",
+      "version": "0.18.2",
       "transport": {
         "type": "stdio"
       },

@@ -2,6 +2,12 @@
 
 All notable changes to `@setell/mcp`. Versions before 0.7.0 were internal milestones in the Setell monorepo — **0.7.0 is the first version published to npm.** PR numbers reference the (private) monorepo.
 
+## 0.18.2 — 2026-12-13
+
+- Annotations now match what the tools do. `setell_check_inventory` saves its result on the quote as the latest stock check, so it is no longer marked read-only (still not destructive). `setell_activation_email_match` and `setell_activation_household_income` bill the operator per match on confirmation, so both are now marked destructive. The confirmation flow and prices are unchanged.
+- `setell_activation_email_match` and `setell_activation_household_income` descriptions now name where the address comes from (public county, permit and registry records) and how a listed firm is removed (on request to privacy@setell.ai). The remote MCP manifest carries the same text. Tool names, inputs and outputs are unchanged.
+- A test now fails if a remote MCP manifest tool description or the server instructions tell the model to call a tool first.
+
 ## 0.18.1 — 2026-12-09
 
 - Plain-language tool titles. Seven tools now have titles a service-business owner would use, for example `setell_get_pricing_signal` is "Check a price against your past jobs" (was "Setell pricing signal"). Tool names, inputs and outputs are unchanged. The remote MCP manifest carries the same titles.

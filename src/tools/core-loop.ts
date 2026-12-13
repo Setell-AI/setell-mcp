@@ -337,14 +337,15 @@ export function registerCoreLoopTools(server: McpServer, ctx: ToolRegistrationCo
         "Check a quote against the operator's live Xero stock: per line, whether stock " +
         'covers it (in_stock, short, not_tracked, not_matched, unknown), plus a one-line ' +
         'shortage. It warns only; it never blocks a push, an approval or an invoice. ' +
-        'Get the job and quote ids from setell_find_jobs or setell_get_quote. Read-only.',
+        'Get the job and quote ids from setell_find_jobs or setell_get_quote. The result ' +
+        'is saved on the quote as its latest stock check.',
       inputSchema: {
         jobId: z.string().min(1).max(64).describe('The job the quote belongs to.'),
         quoteId: z.string().min(1).max(64).describe('The quote version to check.'),
       },
       annotations: {
         title: 'Check Xero stock for a quote',
-        readOnlyHint: true,
+        readOnlyHint: false,
         destructiveHint: false,
         idempotentHint: true,
         openWorldHint: false,
