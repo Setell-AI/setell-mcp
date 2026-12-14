@@ -2,6 +2,12 @@
 
 All notable changes to `@setell/mcp`. Versions before 0.7.0 were internal milestones in the Setell monorepo — **0.7.0 is the first version published to npm.** PR numbers reference the (private) monorepo.
 
+## 0.19.0 — 2026-12-13
+
+- **One HVAC rule on every surface: a level, never a unit count.** Each building carries a rooftop HVAC level: `has` ("Has rooftop HVAC": 2 or more units with a long side of at least 1.5 m, or a public HVAC record plus a unit), `possible` ("Possible rooftop equipment": any other building with a unit) or `none` (asserts nothing). "6+ units" is said only on a `has` building. No surface states an exact per-building unit count.
+- **`setell_territory_search`.** New `hvacLevel` filter (`has`, `possible` or `has6`). `hvacMinUnits` is kept for this release and accepts only 1 (= `has`) or 6 (= `has6`); any other number is refused before a request is sent, with a message naming the allowed values. Each row's `hvac` is `{ display: { level, sixPlus, label }, classes }` or null, with no `units`. `rooftopUnits12y` now counts buildings (with rooftop HVAC whose newest HVAC permit is 12 or more years old), not units.
+- **`setell_get_property_record`.** `quote_inputs.equipment_units` carries no count (0, null tolerated); the new `quote_inputs.equipment_level` holds the level (`none`, `possible` or `has`). `equipment_search` carries `looked` and the level (`level`, `sixPlus`, `label`) instead of `units`, and `equipment_complexity` no longer needs `unit_count` or `large_unit_count`. The removed count fields are optional in the schemas, so this build still reads a backend that sends them.
+
 ## 0.18.2 — 2026-12-13
 
 - Annotations now match what the tools do. `setell_check_inventory` saves its result on the quote as the latest stock check, so it is no longer marked read-only (still not destructive). `setell_activation_email_match` and `setell_activation_household_income` bill the operator per match on confirmation, so both are now marked destructive. The confirmation flow and prices are unchanged.

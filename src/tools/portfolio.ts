@@ -36,8 +36,10 @@ const PORTFOLIO_SUMMARY_DESCRIPTION =
   "The operator's portfolios: their own lists of buildings, read as a group. Roof " +
   'Intelligence, in the markets on this account only, for the roll-up. Without portfolioId: every live portfolio (id, name, ' +
   'assetCount). With portfolioId: the roll-up: assets (total, matched, unmatched, ambiguous, outside_markets), ' +
-  'bandCounts per condition key, needAttention (Critical plus Poor), rooftop units by age band ' +
-  'with the basis sentence, and spend by start time (now, 1 to 3 years, 3 to 5 years) with its ' +
+  'bandCounts per condition key, needAttention (Critical plus Poor), `equipment`: ROOF counts by ' +
+  'rooftop HVAC level (roofsByLevel has / possible / none, roofsSixPlus, byAgeBand of has and ' +
+  'possible roofs) with the basis sentence: say "roofs with rooftop HVAC", never a unit count; ' +
+  'and spend by start time (now, 1 to 3 years, 3 to 5 years) with its ' +
   'statement; `condition`: coverage (roofs, readFromAbove, flownUpClose), defectsByType ' +
   '(category, label, count, upClose, fromAbove) and defectsByElement over the findings the roof ' +
   'records show, lidar (roofsMeasured, squares, slopeMix, roofsWithPonding) and moisture, which ' +

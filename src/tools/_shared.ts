@@ -1753,18 +1753,28 @@ const CustomerEquipmentComplexitySchema = z.object({
   provenance: CustomerProvenanceSchema,
   basis: z.string(),
   scope: z.string(),
-  unit_count: z.number().nullable(),
-  large_unit_count: z.number().nullable(),
+  // Optional and nullable: the two-level HVAC rule (0.19.0) carries no per-building unit count;
+  // a server from before it still sends them.
+  unit_count: z.number().nullable().optional(),
+  large_unit_count: z.number().nullable().optional(),
 });
 
+/** The record's HVAC level: 'none' asserts nothing (never "no rooftop HVAC"). */
+const HvacLevelSchema = z.enum(['none', 'possible', 'has']);
+
 /**
- * Whether the equipment finder looked at the roof in the current observation, and how many units it
- * found. `looked: true, units: 0` is "none found, check on site", never "no equipment": the finder
- * finds about 6 in 10 of the units on a roof. `looked: false` says nothing about the equipment.
+ * Whether the equipment finder looked at the roof in the current observation, and the building's
+ * HVAC level (`level`, `sixPlus`, `label`, the same display as the Territory rows). There is no unit
+ * count: `units` is only read from a server from before the two-level rule. `looked: false` says
+ * nothing about the equipment; level `none` never means "no equipment".
  */
 const CustomerEquipmentSearchSchema = z.object({
   looked: z.boolean(),
-  units: z.number().nullable(),
+  // Optional: a server from before the two-level HVAC rule (0.19.0) sends a count here instead.
+  units: z.number().nullable().optional(),
+  level: HvacLevelSchema.optional(),
+  sixPlus: z.boolean().optional(),
+  label: z.string().nullable().optional(),
   // Optional: the area the finder's rates were not validated in ('Miami'); absent elsewhere.
   not_validated_area: z.string().optional(),
   // Optional: present when the count is from photos this many years older than the current ones.
@@ -2138,7 +2148,16 @@ const CustomerPropertyRecordSchema = z.object({
     material_measured: z.boolean().optional(),
     section_count: z.number().nullable(),
     height_m: z.number().nullable(),
-    equipment_units: z.number(),
+    /**
+     * Carries no count: always 0 (kept for clients before 0.19.0), null tolerated. The building's
+     * HVAC level is `equipment_level`.
+     */
+    equipment_units: z
+      .number()
+      .nullable()
+      .describe('Carries no unit count (0 or null). The HVAC level is equipment_level.'),
+    // Optional: a server from before the two-level HVAC rule does not send it.
+    equipment_level: HvacLevelSchema.optional(),
     condition_band: Band.nullable(),
     condition_word: z.string(),
     recommended_action: RecommendedAction.nullable(),

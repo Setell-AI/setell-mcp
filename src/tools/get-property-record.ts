@@ -32,13 +32,16 @@ export function registerGetPropertyRecordTool(
         'the basis whenever you state that estimate, and never present a count of estimated equipment ' +
         'as every unit on the roof: Finds about 6 in 10 of the units on a roof. ' +
         'About 7 in 10 marked units are rooftop HVAC equipment.); equipment_search ({ looked, ' +
-        'units }: whether the equipment finder looked at the roof in the current observation and how ' +
-        'many units it found. looked:true with units:0 means none found, check on site: never state ' +
-        'that the roof lacks equipment, because the finder misses units. looked:false means it ' +
-        'never looked and says nothing about the equipment. earlier_years_ago, when present, means ' +
-        'the count is from photos about that many years older than the current ones (observation ' +
-        'names them): say so with the count. not_validated_area, when present (e.g. ' +
-        'Miami), means those rates were not measured there: with any count or none found, say Not ' +
+        'level, sixPlus, label }: whether the equipment finder looked at the roof in the current ' +
+        "observation, and the building's rooftop HVAC level: has, possible or none. Relay label " +
+        'as given ("Has rooftop HVAC", "Has rooftop HVAC, 6+ units" or "Possible rooftop ' +
+        'equipment"); say 6+ units only where sixPlus is true and never state a number of units. ' +
+        'Level none (label null) asserts nothing: never state that the roof lacks equipment or ' +
+        'rooftop HVAC, because the finder misses units. looked:false means it never looked and ' +
+        'says nothing about the equipment. earlier_years_ago, when present, means the read is ' +
+        'from photos about that many years older than the current ones (observation names them): ' +
+        'say so with the level. not_validated_area, when present (e.g. Miami), means those rates ' +
+        'were not measured there: with any level, say Not ' +
         'validated in Miami. These rates were measured in Johnson County, Kansas.); condition: ' +
         'score (Roof Health BAND and its word, never a number), observations (the reads of the roof ' +
         'over time, oldest first, each an opaque obs-<n> id ' +
@@ -46,7 +49,8 @@ export function registerGetPropertyRecordTool(
         "findings (each with a place; a finding's area_sqm is null unless its outline was measured: " +
         'never state a size, sq ft or squares for one without it); ownership, economics, climate ' +
         'exposure counts, neighbourhood tract ' +
-        'statistics; opportunity; quote_inputs (the numbers a quote reads off the roof). ' +
+        'statistics; opportunity; quote_inputs (the numbers a quote reads off the roof; ' +
+        'equipment_units carries no count, equipment_level holds the HVAC level). ' +
         'physical.surface.material_measured false means the material model is not measured in ' +
         "this market: say the covering is likely (e.g. 'Likely single-ply membrane'), never observed. " +
         'Every claim is { value, status ' +
